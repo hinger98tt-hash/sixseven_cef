@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SixSeven RolePlay — CEF UI</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ==================== HUD (MAJESTIC MINIMALIST TOP-RIGHT) ==================== -->
+    <div id="hud" class="hud hidden">
+        <div class="hud-top">
+            <div class="hud-logo">
+                <span class="hud-logo-name">SIXSEVEN</span>
+                <span class="hud-logo-tag">RP</span>
+            </div>
+            <div class="hud-info-line">
+                <span class="hud-stat">
+                    <span class="dot-live"></span>
+                    <span id="hud-online">0/100</span>
+                </span>
+                <span class="hud-sep"></span>
+                <span class="hud-stat">ID <strong id="hud-id">0</strong></span>
+                <span class="hud-sep"></span>
+                <span class="hud-stat">LVL <strong id="hud-level">1</strong></span>
+                <span class="hud-sep"></span>
+                <span class="hud-stat hud-clock" id="hud-time">00:00</span>
+            </div>
+        </div>
+
+        <div id="hud-wanted" class="hud-wanted hidden"></div>
+
+        <div class="hud-money">
+            <div class="hud-cash-row">
+                <span id="hud-cash-delta" class="cash-delta hidden"></span>
+                <span class="cash-sym">$</span>
+                <span id="hud-cash" class="cash-num">0</span>
+            </div>
+            <div class="hud-submoney">
+                <span class="submoney-item">
+                    <svg class="ic-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                    <span id="hud-bank">$0</span>
+                </span>
+                <span class="hud-sep"></span>
+                <span class="submoney-item submoney-donate">
+                    <svg class="ic-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span id="hud-donate">0 ₽</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="hud-bars">
+            <div class="hud-bar-row">
+                <span id="hud-hp-val" class="bar-num">100</span>
+                <div class="bar-track"><div id="hud-hp-bar" class="bar-fill bar-hp" style="width: 100%"></div></div>
+                <svg class="bar-ic ic-hp" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <div id="hud-arm-row" class="hud-bar-row">
+                <span id="hud-arm-val" class="bar-num">0</span>
+                <div class="bar-track"><div id="hud-arm-bar" class="bar-fill bar-arm" style="width: 0%"></div></div>
+                <svg class="bar-ic ic-arm" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+                </svg>
+            </div>
+            <div class="hud-bar-row">
+                <span id="hud-hunger-val" class="bar-num">100</span>
+                <div class="bar-track"><div id="hud-hunger-bar" class="bar-fill bar-hunger" style="width: 100%"></div></div>
+                <svg class="bar-ic ic-hunger" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SPEEDOMETER (BOTTOM-RIGHT, MAJESTIC STYLE) ==================== -->
+    <div id="speedo" class="speedo hidden">
+        <div class="speedo-top">
+            <div class="speedo-title-wrap">
+                <span id="speedo-vehname" class="speedo-vehname">Infernus</span>
+                <span id="speedo-scale-tag" class="speedo-scale-tag">320 MAX</span>
+            </div>
+            <span class="speedo-hp-tag">HP <strong id="speedo-hp">100%</strong></span>
+        </div>
+
+        <div class="speedo-dial-wrap">
+            <svg class="speedo-svg" viewBox="0 0 240 164">
+                <defs>
+                    <linearGradient id="speedoGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#00E5FF" />
+                        <stop offset="62%" stop-color="#38BDF8" />
+                        <stop offset="84%" stop-color="#F59E0B" />
+                        <stop offset="100%" stop-color="#FF3B5C" />
+                    </linearGradient>
+                    <filter id="speedoGlow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="3" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+                <!-- 240-deg arc: center (120, 114), radius 88, start 150deg (43.8, 158), end 390deg (196.2, 158) -->
+                <path class="speedo-arc-bg" d="M 43.8 158 A 88 88 0 1 1 196.2 158" />
+                <path class="speedo-arc-redzone" d="M 203.7 86.8 A 88 88 0 0 1 196.2 158" />
+                <path id="speedo-arc" class="speedo-arc-fill" d="M 43.8 158 A 88 88 0 1 1 196.2 158" stroke="url(#speedoGrad)" filter="url(#speedoGlow)" />
+                <g id="speedo-ticks" class="speedo-ticks"></g>
+            </svg>
+
+            <div class="speedo-center">
+                <div id="speedo-gear" class="speedo-gear">N</div>
+                <div id="speedo-speed" class="speedo-digits">0</div>
+                <div class="speedo-unit">KM/H</div>
+            </div>
+        </div>
+
+        <div class="speedo-fuel-row">
+            <span class="fuel-label">FUEL</span>
+            <div class="fuel-track">
+                <div id="speedo-fuel-bar" class="fuel-fill" style="width: 50%"></div>
+            </div>
+            <span id="speedo-fuel-val" class="fuel-val">50 л</span>
+        </div>
+
+        <div class="speedo-indicators">
+            <div id="ind-engine" class="ind-pill">ENG</div>
+            <div id="ind-lights" class="ind-pill">LIGHT</div>
+            <div id="ind-lock" class="ind-pill">LOCK</div>
+            <div id="ind-belt" class="ind-pill">BELT</div>
+        </div>
+    </div>
+
+    <!-- ==================== PLAYER MENU /mm (CENTER MODAL) ==================== -->
+    <div id="menu-backdrop" class="menu-backdrop hidden">
+        <div class="menu-modal" role="dialog" aria-modal="true">
+            <aside class="menu-sidebar">
+                <div class="menu-logo">
+                    <div class="brand-row">
+                        <span class="brand-title">SIXSEVEN</span>
+                        <span class="brand-badge">RP</span>
+                    </div>
+                    <div class="menu-logo-sub">ЛИЧНЫЙ КАБИНЕТ</div>
+                </div>
+
+                <nav class="menu-nav">
+                    <button class="nav-btn active" data-tab="0">Профиль и статистика</button>
+                    <button class="nav-btn" data-tab="1">Лицензии и вещи</button>
+                    <button class="nav-btn" data-tab="2">Репорт администрации</button>
+                    <button class="nav-btn" data-tab="3">Донат и разделы</button>
+                    <button class="nav-btn" data-tab="4">Настройки CEF</button>
+                </nav>
+
+                <div class="menu-sidebar-foot">
+                    <button id="btn-classic-mm" class="btn-ghost">Классическое /mm</button>
+                    <button id="btn-close-menu" class="btn-close-side">Закрыть [ESC]</button>
+                </div>
+            </aside>
+
+            <main class="menu-content">
+                <header class="menu-top">
+                    <div>
+                        <div class="player-name-row">
+                            <h2 id="m-name">Player_Name</h2>
+                            <span id="m-id-pill" class="chip chip-cyan">ID 0</span>
+                            <span id="m-status-pill" class="chip chip-gold">Новичок</span>
+                        </div>
+                        <div class="player-sub-meta">
+                            Регистрация: <span id="m-regdate">-</span> &bull; Пол: <span id="m-sex">Мужской</span>
+                        </div>
+                    </div>
+                    <button id="btn-close-x" class="btn-icon-close" title="Закрыть (ESC)">&times;</button>
+                </header>
+
+                <!-- TAB 0: STATS -->
+                <section class="tab-panel active" data-panel="0">
+                    <div class="exp-card">
+                        <div class="exp-row">
+                            <span>Уровень <strong id="m-lvl">1</strong></span>
+                            <span id="m-exp-text">0 / 8 EXP</span>
+                        </div>
+                        <div class="exp-track"><div id="m-exp-bar" class="exp-fill" style="width: 0%"></div></div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Наличные</div>
+                            <div id="m-cash" class="kpi-value text-green">$0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Банковский счёт</div>
+                            <div id="m-bank" class="kpi-value text-cyan">$0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Донат баланс</div>
+                            <div id="m-donate" class="kpi-value text-gold">0 ₽</div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-item"><span>Организация</span><strong id="m-org">Гражданский</strong></div>
+                        <div class="stat-item"><span>Ранг</span><strong id="m-rank">0</strong></div>
+                        <div class="stat-item"><span>Работа / Должность</span><strong id="m-job">Без работы</strong></div>
+                        <div class="stat-item"><span>Телефон</span><strong id="m-phone">0</strong></div>
+                        <div class="stat-item"><span>Дом</span><strong id="m-house">Нет</strong></div>
+                        <div class="stat-item"><span>Бизнес</span><strong id="m-biz">Нет</strong></div>
+                        <div class="stat-item"><span>Уровень розыска</span><strong id="m-wanted">0 / 6</strong></div>
+                        <div class="stat-item"><span>Предупреждения (Warns)</span><strong id="m-warns">0 / 3</strong></div>
+                        <div class="stat-item"><span>Законопослушность</span><strong id="m-zakon">0</strong></div>
+                        <div class="stat-item"><span>Наркозависимость</span><strong id="m-narko">0</strong></div>
+                    </div>
+                </section>
+
+                <!-- TAB 1: LICENSES & ITEMS -->
+                <section class="tab-panel" data-panel="1">
+                    <h3 class="section-title">Лицензии</h3>
+                    <div class="lic-grid">
+                        <div id="lic-drive" class="lic-card"><span>Водительские права</span><em class="lic-state">Нет</em></div>
+                        <div id="lic-fly" class="lic-card"><span>Лицензия пилота</span><em class="lic-state">Нет</em></div>
+                        <div id="lic-boat" class="lic-card"><span>Лицензия на лодки</span><em class="lic-state">Нет</em></div>
+                        <div id="lic-gun" class="lic-card"><span>Лицензия на оружие</span><em class="lic-state">Нет</em></div>
+                        <div id="lic-biz" class="lic-card"><span>Лицензия на бизнес</span><em class="lic-state">Нет</em></div>
+                    </div>
+
+                    <h3 class="section-title">Вещи и предметы</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item"><span>Наркотики</span><strong id="m-drugs">0 / 1000 гр.</strong></div>
+                        <div class="stat-item"><span>Материалы</span><strong id="m-mats">0 / 1000 шт.</strong></div>
+                        <div class="stat-item"><span>Ключи</span><strong id="m-keys">0 шт.</strong></div>
+                        <div class="stat-item"><span>Телефонная книга</span><strong id="m-phonebook">Нет</strong></div>
+                        <div class="stat-item"><span>Справочник</span><strong id="m-directory">Нет</strong></div>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn-action" data-action="myskill">Навыки стрельбы</button>
+                        <button class="btn-action" data-action="mystyles">Навыки борьбы</button>
+                        <button class="btn-action" data-action="gps">Открыть GPS</button>
+                        <button class="btn-action btn-warn" data-action="unwarn">Заявка на снятие варна</button>
+                    </div>
+                </section>
+
+                <!-- TAB 2: REPORT -->
+                <section class="tab-panel" data-panel="2">
+                    <h3 class="section-title">Сообщение администрации</h3>
+                    <p class="section-desc">
+                        Опишите жалобу или вопрос чётко и кратко. Для жалобы на игрока укажите форму:
+                        <code>[ID/ник нарушителя] [причина]</code>.
+                    </p>
+                    <textarea id="report-input" class="report-textarea" maxlength="160" placeholder="Например: ID 14 ДМ на спавне / Помогите, застрял в текстурах..."></textarea>
+                    <div class="report-footer">
+                        <span id="report-count" class="char-count">0 / 160</span>
+                        <button id="btn-send-report" class="btn-primary">Отправить администрации</button>
+                    </div>
+                </section>
+
+                <!-- TAB 3: DONATE & SERVER SECTIONS -->
+                <section class="tab-panel" data-panel="3">
+                    <div class="donate-banner">
+                        <div>
+                            <div class="donate-label">Ваш донат-баланс</div>
+                            <div id="m-donate-big" class="donate-amount">0 ₽</div>
+                        </div>
+                        <button class="btn-primary" data-action="donate">Открыть донат-меню</button>
+                    </div>
+
+                    <h3 class="section-title">Разделы сервера</h3>
+                    <div class="cards-grid">
+                        <button class="section-card" data-action="commands">
+                            <strong>Список команд</strong>
+                            <span>Обычные, чат, дом, бизнес, авто</span>
+                        </button>
+                        <button class="section-card" data-action="rules">
+                            <strong>Правила сервера</strong>
+                            <span>Основные правила SixSeven RP</span>
+                        </button>
+                        <button class="section-card" data-action="settings">
+                            <strong>Личные настройки</strong>
+                            <span>Игровые параметры аккаунта</span>
+                        </button>
+                        <button class="section-card" data-action="security">
+                            <strong>Безопасность</strong>
+                            <span>Смена пароля, E-Mail, защита</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- TAB 4: CEF SETTINGS -->
+                <section class="tab-panel" data-panel="4">
+                    <h3 class="section-title">Управление интерфейсом CEF</h3>
+                    <p class="section-desc">
+                        Вы можете в любой момент переключаться между новым CEF-интерфейсом и классическими TextDraw / диалогами SA-MP.
+                    </p>
+                    <div class="toggle-list">
+                        <div class="toggle-row">
+                            <div>
+                                <strong>CEF HUD</strong>
+                                <span>Логотип, деньги, банк, HP/броня, сытость, онлайн</span>
+                            </div>
+                            <button id="tog-hud" class="toggle-btn on" data-toggle="hud">ВКЛ</button>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>CEF Спидометр</strong>
+                                <span>Цифровой спидометр, топливо, двигатель, фары, замок, ремень</span>
+                            </div>
+                            <button id="tog-speedo" class="toggle-btn on" data-toggle="speedo">ВКЛ</button>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>CEF Меню (/mm)</strong>
+                                <span>Открывать этот интерфейс по /mm и /menu</span>
+                            </div>
+                            <button id="tog-menu" class="toggle-btn on" data-toggle="menu">ВКЛ</button>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Скрыть стандартный HUD GTA</strong>
+                                <span>Убирает стандартные деньги, HP, броню, оружие и звёзды справа сверху (/gtahud)</span>
+                            </div>
+                            <button id="tog-gtahud" class="toggle-btn on" data-toggle="gtahud">ВКЛ</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== PREVIEW BAR (BROWSER ONLY) ==================== -->
+    <div id="preview-bar" class="preview-bar hidden">
+        <span>PREVIEW MODE</span>
+        <button id="pv-menu">Открыть /mm</button>
+        <button id="pv-speedo">Спидометр</button>
+        <button id="pv-drive">Газ +</button>
+        <button id="pv-toast">Уведомление</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
