@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SixSeven RolePlay — CEF UI</title>
-    <link rel="stylesheet" href="styles.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
@@ -156,6 +156,8 @@
                     <button class="nav-btn" data-tab="1">Лицензии и вещи</button>
                     <button class="nav-btn" data-tab="2">Репорт администрации</button>
                     <button class="nav-btn" data-tab="3">Донат и разделы</button>
+                    <button class="nav-btn" data-tab="5">Бонусы и промо</button>
+                    <button class="nav-btn" data-tab="6">Кейсы и рулетка</button>
                     <button class="nav-btn" data-tab="4">Настройки CEF</button>
                 </nav>
 
@@ -276,7 +278,7 @@
                             </div>
                         </div>
                         <div class="donate-hero-right">
-                            <div class="donate-rate">Курс: <strong>1 ₽ = $2,000</strong></div>
+                            <div class="donate-rate">Курс: <strong id="d-rate-val">1 ₽ = $2,000</strong></div>
                             <div class="donate-hero-actions">
                                 <button id="d-btn-exchange" class="btn-gold" data-donate-buy="exchange">Обменять на <span id="d-exchange-preview">$0</span></button>
                                 <button class="btn-ghost-sm" data-action="donate" title="Открыть классический диалог">Классика</button>
@@ -403,21 +405,55 @@
                             </div>
                             <button id="d-btn-leave" class="donate-buy-btn" data-donate-buy="leave_org">20 ₽</button>
                         </div>
+
+                        <div id="d-card-antihunger" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic gold">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2c3 4 5 7 5 11a5 5 0 0 1-10 0c0-4 2-7 5-11z"></path>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Анти-Голод (навсегда)</strong>
+                                    <span>Сытость всегда 100%</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-antihunger" class="donate-buy-btn" data-donate-buy="antihunger">50 ₽</button>
+                        </div>
+
+                        <div class="donate-item donate-item-nick">
+                            <div class="donate-item-head">
+                                <span class="donate-ic cyan">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info" style="flex:1;">
+                                    <strong id="d-nick-title">Смена ника (100 ₽)</strong>
+                                    <input id="d-nick-input" class="mini-input" type="text" maxlength="20" placeholder="New_Nickname" />
+                                </div>
+                            </div>
+                            <button id="d-btn-nickchange" class="donate-buy-btn">100 ₽</button>
+                        </div>
                     </div>
 
-                    <!-- VIP Tiers Compact Strip -->
+                    <!-- VIP Tiers Compact Strip (Direct Purchase) -->
                     <div class="vip-strip">
                         <div id="d-vip-1" class="vip-tier">
                             <strong>BRONZE VIP</strong>
-                            <span>/togphone • $1M</span>
+                            <span>/fix • /togphone</span>
+                            <button id="d-btn-vip-1" class="vip-buy-btn" data-donate-buy="vip_1">150 ₽</button>
                         </div>
                         <div id="d-vip-2" class="vip-tier">
                             <strong>SILVER VIP</strong>
-                            <span>/admins • $5M</span>
+                            <span>/fix • /admins</span>
+                            <button id="d-btn-vip-2" class="vip-buy-btn" data-donate-buy="vip_2">350 ₽</button>
                         </div>
                         <div id="d-vip-3" class="vip-tier">
                             <strong>GOLD VIP</strong>
-                            <span>/uninviteme • $10M</span>
+                            <span>x2 EXP • /fix • /uninviteme</span>
+                            <button id="d-btn-vip-3" class="vip-buy-btn" data-donate-buy="vip_3">700 ₽</button>
                         </div>
                     </div>
 
@@ -427,6 +463,81 @@
                         <button class="quick-sec-btn" data-action="rules">Правила</button>
                         <button class="quick-sec-btn" data-action="settings">Настройки</button>
                         <button class="quick-sec-btn" data-action="security">Безопасность</button>
+                    </div>
+                </section>
+
+                <!-- TAB 5: BONUSES & PROMOCODES -->
+                <section class="tab-panel" data-panel="5">
+                    <div class="promo-card">
+                        <div>
+                            <div class="promo-title">Активация промокода</div>
+                            <div class="promo-sub">Попробуйте стартовый промокод <strong>SIXSEVEN</strong> (+$25,000)</div>
+                        </div>
+                        <div class="promo-row">
+                            <input id="promo-input" class="v2-input" type="text" maxlength="28" placeholder="Введите промокод..." />
+                            <button id="btn-promo-apply" class="btn-primary">Активировать</button>
+                        </div>
+                    </div>
+
+                    <div class="daily-header">
+                        <div>
+                            <h3 class="section-title" style="margin:0;">Ежедневные награды (7 дней)</h3>
+                            <span id="daily-status" class="daily-sub">Награда доступна! Заберите бонус за сегодня.</span>
+                        </div>
+                        <button id="btn-daily-claim" class="btn-gold">Забрать награду</button>
+                    </div>
+
+                    <div class="daily-grid">
+                        <div id="daily-day-1" class="daily-card"><span>ДЕНЬ 1</span><strong>$15,000</strong></div>
+                        <div id="daily-day-2" class="daily-card"><span>ДЕНЬ 2</span><strong>$30,000</strong></div>
+                        <div id="daily-day-3" class="daily-card"><span>ДЕНЬ 3</span><strong>10 ₽</strong></div>
+                        <div id="daily-day-4" class="daily-card"><span>ДЕНЬ 4</span><strong>$50,000</strong></div>
+                        <div id="daily-day-5" class="daily-card"><span>ДЕНЬ 5</span><strong>20 ₽</strong></div>
+                        <div id="daily-day-6" class="daily-card"><span>ДЕНЬ 6</span><strong>$100,000</strong></div>
+                        <div id="daily-day-7" class="daily-card daily-mega"><span>ДЕНЬ 7 • ГЛАВНЫЙ</span><strong>50 ₽ + VIP</strong></div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: CASES & ROULETTE -->
+                <section class="tab-panel" data-panel="6">
+                    <div class="cases-head">
+                        <div>
+                            <h3 class="section-title" style="margin:0;">Донат-кейсы SixSeven</h3>
+                            <span class="daily-sub">Честный серверный дроп • Открыто кейсов: <strong id="case-spins-count">0</strong></span>
+                        </div>
+                        <button id="btn-case-spin" class="btn-gold">Крутить кейс — 25 ₽</button>
+                    </div>
+
+                    <div class="cases-pick-grid">
+                        <div id="case-card-starter" class="case-pick active" data-case="starter" data-price="25">
+                            <span class="case-badge">ХИТ</span>
+                            <strong>Стартовый кейс</strong>
+                            <span>$35k–$85k • 35–100 ₽ • Анти-БХОП</span>
+                            <div id="case-price-starter" class="case-price">25 ₽</div>
+                        </div>
+                        <div id="case-card-premium" class="case-pick" data-case="premium" data-price="75">
+                            <span class="case-badge epic">EPIC</span>
+                            <strong>Премиум кейс</strong>
+                            <span>$180k • 90–300 ₽ • Анти-Голод • Silver VIP</span>
+                            <div id="case-price-premium" class="case-price">75 ₽</div>
+                        </div>
+                        <div id="case-card-auto" class="case-pick" data-case="auto" data-price="150">
+                            <span class="case-badge leg">AUTO</span>
+                            <strong>Авто-кейс FLA</strong>
+                            <span>G63 AMG • Porsche Panamera • Gold VIP • $450k</span>
+                            <div id="case-price-auto" class="case-price">150 ₽</div>
+                        </div>
+                    </div>
+
+                    <div class="roulette-viewport">
+                        <div class="roulette-pointer"></div>
+                        <div id="case-track" class="roulette-track"></div>
+                    </div>
+
+                    <div id="case-win-box" class="case-win-box hidden">
+                        <span class="case-win-label">ВАШ ВЫИГРЫШ</span>
+                        <strong id="case-win-title">$85,000</strong>
+                        <span id="case-win-sub">Зачислено на аккаунт</span>
                     </div>
                 </section>
 
@@ -471,6 +582,153 @@
         </div>
     </div>
 
+    <!-- ==================== OVERLAY: CUSTOM CAR SHOP & GARAGE ==================== -->
+    <div id="garage-overlay" class="v2-overlay hidden">
+        <div class="v2-modal v2-modal-lg">
+            <div class="v2-head">
+                <div>
+                    <h2>Автосалон и Гараж кастом-авто</h2>
+                    <span class="v2-sub">Отдельные модели FLA • Наличные: <strong id="g-cash">$0</strong> &bull; Донат: <strong id="g-rub">0 ₽</strong></span>
+                </div>
+                <button id="btn-garage-close" class="btn-icon-close">&times;</button>
+            </div>
+            <div class="v2-body">
+                <h4 class="v2-sec">Автосалон SixSeven (покупка навсегда)</h4>
+                <div id="garage-catalog" class="garage-grid"></div>
+                <h4 class="v2-sec" style="margin-top:14px;">Мой личный гараж</h4>
+                <div id="garage-owned" class="garage-owned-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY: QUICK CAR MENU (/car) ==================== -->
+    <div id="car-overlay" class="v2-overlay hidden">
+        <div class="v2-modal v2-modal-sm">
+            <div class="v2-head">
+                <div>
+                    <h2 id="car-veh-name">Автомобиль</h2>
+                    <span class="v2-sub">Быстрое управление транспортом (/car)</span>
+                </div>
+                <button id="btn-car-close" class="btn-icon-close">&times;</button>
+            </div>
+            <div class="v2-body">
+                <div class="car-btn-grid">
+                    <button id="car-btn-engine" class="car-tile" data-car-act="engine">Двигатель</button>
+                    <button id="car-btn-lights" class="car-tile" data-car-act="lights">Фары</button>
+                    <button id="car-btn-lock" class="car-tile" data-car-act="lock">Замок</button>
+                    <button id="car-btn-belt" class="car-tile" data-car-act="belt">Ремень</button>
+                    <button id="car-btn-hood" class="car-tile" data-car-act="hood">Капот</button>
+                    <button id="car-btn-trunk" class="car-tile" data-car-act="trunk">Багажник</button>
+                    <button id="car-btn-alarm" class="car-tile" data-car-act="alarm">Сигналка</button>
+                    <button id="car-btn-fix" class="car-tile car-tile-gold" data-car-act="fix">VIP Починка</button>
+                    <button id="car-btn-park" class="car-tile car-tile-cyan" data-car-act="park">Припарковать</button>
+                </div>
+                <div class="car-gps-row">
+                    <span>Быстрый GPS:</span>
+                    <button class="quick-sec-btn" data-car-act="gps_azs">АЗС</button>
+                    <button class="quick-sec-btn" data-car-act="gps_bank">Банк</button>
+                    <button class="quick-sec-btn" data-car-act="gps_cityhall">Мэрия</button>
+                    <button class="quick-sec-btn" data-car-act="gps_cshop">Автосалон</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY: CEF AUTH / REGISTER ==================== -->
+    <div id="auth-overlay" class="v2-overlay hidden">
+        <div class="auth-card">
+            <div class="auth-brand">SIXSEVEN <span>RP</span></div>
+            <h2 id="auth-title">Авторизация</h2>
+            <div id="auth-nick" class="auth-nick-pill">Player_Name</div>
+            <p id="auth-sub" class="auth-sub">Введите пароль от вашего аккаунта для входа на сервер.</p>
+            <div id="auth-error" class="auth-error hidden"></div>
+
+            <input id="auth-pass" class="v2-input auth-pass-input" type="password" maxlength="20" placeholder="Введите пароль..." />
+
+            <div id="auth-sex-row" class="auth-sex-row hidden">
+                <button id="auth-sex-1" class="auth-sex-btn active" data-sex="1">Мужской</button>
+                <button id="auth-sex-2" class="auth-sex-btn" data-sex="2">Женский</button>
+            </div>
+
+            <button id="btn-auth-submit" class="btn-primary auth-submit-btn">Войти в игру</button>
+            <button id="btn-auth-classic" class="btn-ghost" style="width:100%;margin-top:8px;">Классический диалог входа</button>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY: ADMIN PANEL (/apanel) ==================== -->
+    <div id="apanel-overlay" class="v2-overlay hidden">
+        <div class="v2-modal v2-modal-xl">
+            <div class="v2-head">
+                <div>
+                    <h2>SixSeven Admin Panel</h2>
+                    <span id="ap-admin-info" class="v2-sub">Администратор</span>
+                </div>
+                <div class="ap-head-actions">
+                    <button id="ap-tab-players" class="ap-tab-btn active">Игроки</button>
+                    <button id="ap-tab-logs" class="ap-tab-btn">Логи MySQL</button>
+                    <button id="ap-tab-dev" class="ap-tab-btn dev hidden">Разработчик (Цены)</button>
+                    <button id="ap-btn-refresh" class="quick-sec-btn">Обновить</button>
+                    <button id="ap-btn-specoff" class="quick-sec-btn">Стоп слежка</button>
+                    <button id="btn-apanel-close" class="btn-icon-close">&times;</button>
+                </div>
+            </div>
+
+            <div id="ap-view-players" class="ap-split">
+                <div class="ap-left">
+                    <input id="ap-search" class="v2-input" type="text" placeholder="Поиск по нику или ID..." />
+                    <div id="ap-players-list" class="ap-list"></div>
+                </div>
+                <div class="ap-right">
+                    <div id="ap-sel-info" class="ap-sel-card">Выберите игрока из списка слева</div>
+                    <div class="ap-inputs-row">
+                        <input id="ap-param" class="v2-input" type="text" placeholder="ID авто / рубли / минуты" />
+                        <input id="ap-reason" class="v2-input" type="text" placeholder="Причина наказания" />
+                    </div>
+                    <div class="ap-act-grid">
+                        <button class="ap-act-btn" data-ap-act="spec">Слежка</button>
+                        <button class="ap-act-btn" data-ap-act="tp_to">ТП к нему</button>
+                        <button class="ap-act-btn" data-ap-act="tp_here">ТП к себе</button>
+                        <button class="ap-act-btn" data-ap-act="heal">HP + Броня</button>
+                        <button class="ap-act-btn" data-ap-act="slap">Slap</button>
+                        <button class="ap-act-btn" data-ap-act="freeze">Freeze</button>
+                        <button class="ap-act-btn" data-ap-act="unfreeze">Unfreeze</button>
+                        <button class="ap-act-btn cyan" data-ap-act="car">Выдать авто</button>
+                        <button class="ap-act-btn gold" data-ap-act="rub">Выдать ₽ (8+)</button>
+                        <button class="ap-act-btn warn" data-ap-act="mute">Mute</button>
+                        <button class="ap-act-btn warn" data-ap-act="warn">Warn</button>
+                        <button class="ap-act-btn danger" data-ap-act="kick">Kick</button>
+                        <button class="ap-act-btn danger" data-ap-act="ban">Ban</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ap-view-logs" class="ap-logs-view hidden">
+                <div class="ap-log-filters">
+                    <button class="ap-log-flt active" data-log-cat="all">Все</button>
+                    <button class="ap-log-flt" data-log-cat="donate">Донат</button>
+                    <button class="ap-log-flt" data-log-cat="punish">Наказания</button>
+                    <button class="ap-log-flt" data-log-cat="promo">Промокоды</button>
+                    <button class="ap-log-flt" data-log-cat="cars">Авто</button>
+                </div>
+                <div id="ap-logs-list" class="ap-logs-list"></div>
+            </div>
+
+            <div id="ap-view-dev" class="ap-dev-view hidden">
+                <div class="ap-dev-bar">
+                    <div>
+                        <strong>Меню разработчика — Управление ценами доната (8+ ур.)</strong>
+                        <span>Изменения сохраняются в MySQL и мгновенно обновляются в /donate, кейсах, автосалоне и классических диалогах.</span>
+                    </div>
+                    <div class="ap-dev-btns">
+                        <button id="btn-dev-reset-prices" class="quick-sec-btn">Сбросить</button>
+                        <button id="btn-dev-save-prices" class="btn-gold">Сохранить все цены</button>
+                    </div>
+                </div>
+                <div id="ap-dev-grid" class="ap-dev-grid"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== PREVIEW BAR (BROWSER ONLY) ==================== -->
     <div id="preview-bar" class="preview-bar hidden">
         <span>PREVIEW MODE</span>
@@ -480,6 +738,6 @@
         <button id="pv-toast">Уведомление</button>
     </div>
 
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=4"></script>
 </body>
 </html>

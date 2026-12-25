@@ -374,7 +374,38 @@
         }
     }
 
+    let lastDonateState = { rub: 0, schet: 0, vip: 0, antiBh: 0, warns: 0, law: 0, inOrg: 0, gunFull: 0, fightFull: 0 };
+    let lastAntiHunger = false;
+    const livePrices = {
+        antibhop: 30, antihunger: 50, gun_skills: 50, fight_skills: 50,
+        respect: 50, law: 50, unwarn: 100, leave_org: 20, nickchange: 100,
+        vip_1: 150, vip_2: 350, vip_3: 700,
+        case_starter: 25, case_premium: 75, case_auto: 150,
+        exchange_rate: 2000, car_15000_rub: 250, car_15001_rub: 450
+    };
+    const DEV_PRICE_META = [
+        { key: "antibhop", label: "Анти-БХОП (навсегда)", unit: "₽" },
+        { key: "antihunger", label: "Анти-Голод (навсегда)", unit: "₽" },
+        { key: "gun_skills", label: "Скиллы оружия 100%", unit: "₽" },
+        { key: "fight_skills", label: "Стили боя 100%", unit: "₽" },
+        { key: "respect", label: "+10 респектов", unit: "₽" },
+        { key: "law", label: "Законопослушность 100", unit: "₽" },
+        { key: "unwarn", label: "Снять 1 Warn", unit: "₽" },
+        { key: "leave_org", label: "Уволиться из орг.", unit: "₽" },
+        { key: "nickchange", label: "Смена никнейма", unit: "₽" },
+        { key: "vip_1", label: "BRONZE VIP", unit: "₽" },
+        { key: "vip_2", label: "SILVER VIP", unit: "₽" },
+        { key: "vip_3", label: "GOLD VIP", unit: "₽" },
+        { key: "case_starter", label: "Стартовый кейс", unit: "₽" },
+        { key: "case_premium", label: "Премиум кейс", unit: "₽" },
+        { key: "case_auto", label: "Авто-кейс FLA", unit: "₽" },
+        { key: "exchange_rate", label: "Курс 1 ₽ -> $", unit: "$" },
+        { key: "car_15000_rub", label: "Mercedes G63 AMG", unit: "₽" },
+        { key: "car_15001_rub", label: "Porsche Panamera", unit: "₽" }
+    ];
+
     function updateMenuDonate(rub, totalSchet, vipLevel, hasAntiBh, warns, law, inOrg, gunFull, fightFull) {
+        lastDonateState = { rub, schet: totalSchet, vip: vipLevel, antiBh: hasAntiBh, warns, law, inOrg, gunFull, fightFull };
         const balance = Math.max(0, Number(rub) || 0);
         const schet = Math.max(0, Number(totalSchet) || 0);
         const vip = Number(vipLevel) || 0;
@@ -388,7 +419,8 @@
         $("m-donate-big").textContent = fmtNum(balance) + " ₽";
         $("m-donate").textContent = fmtNum(balance) + " ₽";
         $("d-spent-total").textContent = "Всего вложено: $" + fmtNum(schet);
-        $("d-exchange-preview").textContent = "$" + fmtNum(balance * 2000);
+        $("d-rate-val").textContent = "1 ₽ = $" + fmtNum(livePrices.exchange_rate);
+        $("d-exchange-preview").textContent = "$" + fmtNum(balance * livePrices.exchange_rate);
         $("d-btn-exchange").disabled = balance <= 0;
 
         const vipNames = ["НЕТ VIP", "BRONZE VIP", "SILVER VIP", "GOLD VIP"];
@@ -398,56 +430,108 @@
         for (let v = 1; v <= 3; v++) {
             const el = $("d-vip-" + v);
             if (el) el.classList.toggle("active", vip >= v);
+            const vb = $("d-btn-vip-" + v);
+            if (vb) {
+                const owned = vip >= v;
+                vb.disabled = owned;
+                vb.textContent = owned ? "АКТИВЕН" : `${fmtNum(livePrices["vip_" + v])} ₽`;
+            }
         }
 
-        // Featured: Anti-BHOP (30 rub)
+        // Featured: Anti-BHOP
         $("d-card-antibhop").classList.toggle("owned", antiBh);
         $("d-antibhop-badge").classList.toggle("hidden", !antiBh);
         const bhBtn = $("d-btn-antibhop");
         bhBtn.disabled = antiBh;
         bhBtn.classList.toggle("is-owned", antiBh);
-        bhBtn.textContent = antiBh ? "КУПЛЕНО" : "30 ₽";
+        bhBtn.textContent = antiBh ? "КУПЛЕНО" : `${fmtNum(livePrices.antibhop)} ₽`;
 
-        // Gun skills (50 rub)
+        // Gun skills
         $("d-card-gun").classList.toggle("owned", gunsMax);
         const gunBtn = $("d-btn-gun");
         gunBtn.disabled = gunsMax;
         gunBtn.classList.toggle("is-owned", gunsMax);
-        gunBtn.textContent = gunsMax ? "100%" : "50 ₽";
+        gunBtn.textContent = gunsMax ? "100%" : `${fmtNum(livePrices.gun_skills)} ₽`;
 
-        // Fight skills (50 rub)
+        // Fight skills
         $("d-card-fight").classList.toggle("owned", fightMax);
         const fightBtn = $("d-btn-fight");
         fightBtn.disabled = fightMax;
         fightBtn.classList.toggle("is-owned", fightMax);
-        fightBtn.textContent = fightMax ? "100%" : "50 ₽";
+        fightBtn.textContent = fightMax ? "100%" : `${fmtNum(livePrices.fight_skills)} ₽`;
 
-        // Respect (+10, 50 rub)
+        // Respect
         const respBtn = $("d-btn-respect");
         respBtn.disabled = !member;
         respBtn.classList.toggle("is-muted", !member);
-        respBtn.textContent = member ? "50 ₽" : "Нет орг.";
+        respBtn.textContent = member ? `${fmtNum(livePrices.respect)} ₽` : "Нет орг.";
 
-        // Law (100, 50 rub)
+        // Law
         const lawMax = lawVal >= 100;
         $("d-card-law").classList.toggle("owned", lawMax);
         const lawBtn = $("d-btn-law");
         lawBtn.disabled = lawMax;
         lawBtn.classList.toggle("is-owned", lawMax);
-        lawBtn.textContent = lawMax ? "100/100" : "50 ₽";
+        lawBtn.textContent = lawMax ? "100/100" : `${fmtNum(livePrices.law)} ₽`;
 
-        // Unwarn (100 rub)
+        // Unwarn
         $("d-warn-sub").textContent = "Активных варнов: " + warnCnt + " / 3";
         const warnBtn = $("d-btn-unwarn");
         warnBtn.disabled = warnCnt <= 0;
         warnBtn.classList.toggle("is-muted", warnCnt <= 0);
-        warnBtn.textContent = warnCnt > 0 ? "100 ₽" : "Нет";
+        warnBtn.textContent = warnCnt > 0 ? `${fmtNum(livePrices.unwarn)} ₽` : "Нет";
 
-        // Leave org (20 rub)
+        // Leave org
         const leaveBtn = $("d-btn-leave");
         leaveBtn.disabled = !member;
         leaveBtn.classList.toggle("is-muted", !member);
-        leaveBtn.textContent = member ? "20 ₽" : "Нет орг.";
+        leaveBtn.textContent = member ? `${fmtNum(livePrices.leave_org)} ₽` : "Нет орг.";
+
+        // Nick change & Anti-Hunger
+        $("d-nick-title").textContent = `Смена ника (${fmtNum(livePrices.nickchange)} ₽)`;
+        $("d-btn-nickchange").textContent = `${fmtNum(livePrices.nickchange)} ₽`;
+        const ahBtn = $("d-btn-antihunger");
+        if (ahBtn) ahBtn.textContent = lastAntiHunger ? "КУПЛЕНО" : `${fmtNum(livePrices.antihunger)} ₽`;
+    }
+
+    function applyDonatePrices(pipe) {
+        String(pipe || "").split("|").filter(Boolean).forEach((pair) => {
+            const [k, v] = pair.split("~");
+            const num = Number(v);
+            if (k && Object.prototype.hasOwnProperty.call(livePrices, k) && num > 0) {
+                livePrices[k] = num;
+            }
+        });
+        $("case-card-starter").dataset.price = String(livePrices.case_starter);
+        $("case-price-starter").textContent = `${fmtNum(livePrices.case_starter)} ₽`;
+        $("case-card-premium").dataset.price = String(livePrices.case_premium);
+        $("case-price-premium").textContent = `${fmtNum(livePrices.case_premium)} ₽`;
+        $("case-card-auto").dataset.price = String(livePrices.case_auto);
+        $("case-price-auto").textContent = `${fmtNum(livePrices.case_auto)} ₽`;
+        const curCasePrice = livePrices["case_" + selectedCaseKey] || livePrices.case_starter;
+        $("btn-case-spin").textContent = `Крутить кейс — ${fmtNum(curCasePrice)} ₽`;
+
+        const s = lastDonateState;
+        updateMenuDonate(s.rub, s.schet, s.vip, s.antiBh, s.warns, s.law, s.inOrg, s.gunFull, s.fightFull);
+        renderDevPricesGrid();
+    }
+
+    function renderDevPricesGrid() {
+        const grid = $("ap-dev-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        DEV_PRICE_META.forEach((m) => {
+            const card = document.createElement("div");
+            card.className = "dev-price-card";
+            card.innerHTML = `
+                <label>${m.label}</label>
+                <span class="dev-key">${m.key}</span>
+                <div class="dev-price-input-row">
+                    <input class="v2-input dev-price-inp" type="number" min="1" max="1000000" data-price-key="${m.key}" value="${livePrices[m.key]}" />
+                    <span class="dev-price-unit">${m.unit}</span>
+                </div>`;
+            grid.appendChild(card);
+        });
     }
 
     // ==================== DOM LISTENERS ====================
@@ -556,6 +640,28 @@
         window.cef.on("menu:close", () => closeMenu(false));
         window.cef.on("notify:push", (type, title, message) => pushToast(type, title, message));
 
+        // SixSeven v2.0 events
+        window.cef.on("menu:bonuses", (dailyDay, canClaim, secsLeft, antiHunger, caseSpins) => {
+            updateBonusesUi(dailyDay, canClaim, secsLeft, antiHunger, caseSpins);
+        });
+        window.cef.on("case:result", (caseId, winIdx, title, sub, rarity) => {
+            playCaseRoulette(caseId, winIdx, title, sub, rarity);
+        });
+        window.cef.on("garage:open", (catPipe, ownPipe, cash, rub) => {
+            openGarageOverlay(catPipe, ownPipe, cash, rub);
+        });
+        window.cef.on("garage:close", () => closeGarageOverlay(false));
+        window.cef.on("car:open", (vname, eng, lgt, lock, hood, trunk, alm, belt, isVip, isCustomOwned) => {
+            openCarOverlay(vname, eng, lgt, lock, hood, trunk, alm, belt, isVip, isCustomOwned);
+        });
+        window.cef.on("car:close", () => closeCarOverlay(false));
+        window.cef.on("auth:show", (mode, nick, errMsg) => showAuthOverlay(mode, nick, errMsg));
+        window.cef.on("auth:hide", () => hideAuthOverlay());
+        window.cef.on("apanel:open", (alvl, aname, playersPipe) => openApanelOverlay(alvl, aname, playersPipe));
+        window.cef.on("apanel:logs", (logsPipe) => renderApanelLogs(logsPipe));
+        window.cef.on("apanel:close", () => closeApanelOverlay(false));
+        window.cef.on("donate:prices", (pricesPipe) => applyDonatePrices(pricesPipe));
+
         window.addEventListener("DOMContentLoaded", () => {
             emitToServer("cef:ui_ready");
         });
@@ -597,4 +703,421 @@
             pushToast("success", "SixSeven CEF", "Интерфейс работает в режиме предпросмотра!");
         });
     }
+    // ==================== SIXSEVEN v2.0 CONTROLLERS ====================
+    let selectedCaseKey = "starter";
+    let caseSpinning = false;
+    let authMode = "login";
+    let authSex = 1;
+    let apPlayers = [];
+    let apSelectedId = -1;
+
+    const CASE_POOLS = {
+        1: [
+            { title: "$35,000", sub: "Валюта", rarity: "common" },
+            { title: "$85,000", sub: "Хороший куш", rarity: "rare" },
+            { title: "35 ₽", sub: "Донат", rarity: "epic" },
+            { title: "Анти-БХОП", sub: "Навсегда", rarity: "epic" },
+            { title: "100 ₽", sub: "ДЖЕКПОТ", rarity: "legendary" }
+        ],
+        2: [
+            { title: "$180,000", sub: "Капитал", rarity: "common" },
+            { title: "90 ₽", sub: "Донат", rarity: "rare" },
+            { title: "Анти-Голод", sub: "Навсегда", rarity: "epic" },
+            { title: "SILVER VIP", sub: "Статус", rarity: "epic" },
+            { title: "300 ₽", sub: "ЛЕГЕНДА", rarity: "legendary" }
+        ],
+        3: [
+            { title: "$450,000", sub: "На авто", rarity: "common" },
+            { title: "180 ₽", sub: "Донат", rarity: "rare" },
+            { title: "GOLD VIP", sub: "Макс VIP", rarity: "epic" },
+            { title: "G63 AMG", sub: "В /garage", rarity: "legendary" },
+            { title: "Panamera", sub: "В /garage", rarity: "legendary" }
+        ]
+    };
+
+    function updateBonusesUi(dailyDay, canClaim, secsLeft, antiHunger, caseSpins) {
+        const day = Number(dailyDay) || 0;
+        const avail = Boolean(Number(canClaim));
+        const ah = Boolean(Number(antiHunger));
+
+        $("case-spins-count").textContent = String(Number(caseSpins) || 0);
+
+        // Anti-Hunger card state in Tab 3
+        lastAntiHunger = ah;
+        $("d-card-antihunger").classList.toggle("owned", ah);
+        const ahBtn = $("d-btn-antihunger");
+        ahBtn.disabled = ah;
+        ahBtn.classList.toggle("is-owned", ah);
+        ahBtn.textContent = ah ? "КУПЛЕНО" : `${fmtNum(livePrices.antihunger)} ₽`;
+
+        // 7-day calendar
+        for (let d = 1; d <= 7; d++) {
+            const card = $("daily-day-" + d);
+            if (!card) continue;
+            card.classList.toggle("claimed", d <= day);
+            card.classList.toggle("next-day", avail && d === (day + 1));
+        }
+        const claimBtn = $("btn-daily-claim");
+        claimBtn.disabled = !avail;
+        if (avail) {
+            $("daily-status").textContent = `День ${day + 1} доступен! Нажмите, чтобы забрать бонус.`;
+            claimBtn.textContent = "Забрать награду";
+        } else {
+            const hrs = Math.floor((Number(secsLeft) || 0) / 3600);
+            const mins = Math.floor(((Number(secsLeft) || 0) % 3600) / 60);
+            $("daily-status").textContent = `Следующая награда через ${hrs}ч ${mins}м (серия: ${day}/7)`;
+            claimBtn.textContent = "Получено";
+        }
+    }
+
+    function renderIdleCaseTrack(caseIdNum) {
+        const pool = CASE_POOLS[caseIdNum] || CASE_POOLS[1];
+        const track = $("case-track");
+        track.style.transition = "none";
+        track.style.transform = "translateX(0px)";
+        track.innerHTML = "";
+        for (let i = 0; i < 12; i++) {
+            const it = pool[i % pool.length];
+            const div = document.createElement("div");
+            div.className = "r-tile " + it.rarity;
+            div.innerHTML = `<strong>${it.title}</strong><span>${it.sub}</span>`;
+            track.appendChild(div);
+        }
+    }
+
+    function playCaseRoulette(caseId, winIdx, title, sub, rarity) {
+        const pool = CASE_POOLS[Number(caseId)] || CASE_POOLS[1];
+        const track = $("case-track");
+        const winBox = $("case-win-box");
+        caseSpinning = true;
+        $("btn-case-spin").disabled = true;
+        winBox.classList.add("hidden");
+
+        track.style.transition = "none";
+        track.style.transform = "translateX(0px)";
+        track.innerHTML = "";
+
+        const WIN_SLOT = 28;
+        const TOTAL = 36;
+        for (let i = 0; i < TOTAL; i++) {
+            const it = (i === WIN_SLOT)
+                ? { title: String(title), sub: String(sub), rarity: String(rarity || "rare") }
+                : pool[Math.floor(Math.random() * pool.length)];
+            const div = document.createElement("div");
+            div.className = "r-tile " + it.rarity;
+            div.innerHTML = `<strong>${it.title}</strong><span>${it.sub}</span>`;
+            track.appendChild(div);
+        }
+
+        const vpWidth = track.parentElement.clientWidth || 560;
+        const tileStep = 124; // 116px width + 8px gap
+        const targetOffset = (WIN_SLOT * tileStep + 58 + 12) - (vpWidth / 2);
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                track.style.transition = "transform 4.2s cubic-bezier(0.12, 0.85, 0.18, 1)";
+                track.style.transform = `translateX(-${Math.max(0, targetOffset)}px)`;
+            });
+        });
+
+        setTimeout(() => {
+            caseSpinning = false;
+            $("btn-case-spin").disabled = false;
+            $("case-win-title").textContent = String(title);
+            $("case-win-sub").textContent = String(sub) + " — зачислено на аккаунт!";
+            winBox.classList.remove("hidden");
+            pushToast("success", "Выигрыш из кейса!", `${title} (${sub})`);
+        }, 4350);
+    }
+
+    function openGarageOverlay(catPipe, ownPipe, cash, rub) {
+        $("g-cash").textContent = fmtMoney(cash);
+        $("g-rub").textContent = fmtNum(rub) + " ₽";
+
+        const catEl = $("garage-catalog");
+        catEl.innerHTML = "";
+        String(catPipe || "").split("|").filter(Boolean).forEach((row) => {
+            const [mid, name, maxKmh, pCash, pRub] = row.split("~");
+            const card = document.createElement("div");
+            card.className = "g-card";
+            card.innerHTML = `
+                <div class="g-card-top">
+                    <strong>${name}</strong>
+                    <span class="g-speed-pill">${maxKmh} км/ч</span>
+                </div>
+                <div class="v2-sub">Модель FLA ID ${mid} • Сохраняется навсегда в БД</div>
+                <div class="g-btns">
+                    <button class="g-btn-cash" data-ga="buy_cash:${mid}">Купить ${fmtMoney(pCash)}</button>
+                    <button class="g-btn-rub" data-ga="buy_rub:${mid}">Купить ${fmtNum(pRub)} ₽</button>
+                </div>`;
+            catEl.appendChild(card);
+        });
+
+        const ownEl = $("garage-owned");
+        ownEl.innerHTML = "";
+        const ownRows = String(ownPipe || "").split("|").filter(Boolean);
+        if (ownRows.length === 0) {
+            ownEl.innerHTML = `<div class="g-empty">У вас пока нет личных кастом-авто. Купите выше или выиграйте в Авто-кейсе!</div>`;
+        } else {
+            ownRows.forEach((row) => {
+                const [dbId, mid, name, spawned, parked] = row.split("~");
+                const isSp = Number(spawned) === 1;
+                const div = document.createElement("div");
+                div.className = "g-owned-row";
+                div.innerHTML = `
+                    <div>
+                        <strong>${name} (#${dbId})</strong>
+                        <span>ID ${mid} • ${isSp ? "Заспавнен" : "В гараже"} • ${Number(parked) === 1 ? "Точка парковки задана" : "Спавн рядом"}</span>
+                    </div>
+                    <div class="g-owned-acts">
+                        <button class="primary" data-ga="spawn:${dbId}">${isSp ? "Переспавнить" : "Заспавнить"}</button>
+                        <button data-ga="find:${dbId}">GPS</button>
+                        <button data-ga="park:${dbId}">Парковать</button>
+                        <button class="danger" data-ga="sell:${dbId}">Продать (50%)</button>
+                    </div>`;
+                ownEl.appendChild(div);
+            });
+        }
+
+        $("garage-overlay").classList.remove("hidden");
+    }
+
+    function closeGarageOverlay(notifyServer) {
+        $("garage-overlay").classList.add("hidden");
+        if (notifyServer) emitToServer("cef:garage_action", "close");
+    }
+
+    function openCarOverlay(vname, eng, lgt, lock, hood, trunk, alm, belt, isVip, isCustomOwned) {
+        $("car-veh-name").textContent = String(vname || "Автомобиль");
+        $("car-btn-engine").classList.toggle("on", Boolean(Number(eng)));
+        $("car-btn-lights").classList.toggle("on", Boolean(Number(lgt)));
+        $("car-btn-lock").classList.toggle("on", Boolean(Number(lock)));
+        $("car-btn-hood").classList.toggle("on", Boolean(Number(hood)));
+        $("car-btn-trunk").classList.toggle("on", Boolean(Number(trunk)));
+        $("car-btn-alarm").classList.toggle("on", Boolean(Number(alm)));
+        $("car-btn-belt").classList.toggle("on", Boolean(Number(belt)));
+        $("car-btn-fix").disabled = !Boolean(Number(isVip));
+        $("car-btn-park").disabled = !Boolean(Number(isCustomOwned));
+        $("car-overlay").classList.remove("hidden");
+    }
+
+    function closeCarOverlay(notifyServer) {
+        $("car-overlay").classList.add("hidden");
+        if (notifyServer) emitToServer("cef:car_action", "close");
+    }
+
+    function showAuthOverlay(mode, nick, errMsg) {
+        authMode = String(mode || "login");
+        const isReg = authMode === "register";
+        $("auth-title").textContent = isReg ? "Регистрация аккаунта" : "Добро пожаловать";
+        $("auth-nick").textContent = String(nick || "Player");
+        $("auth-sub").textContent = isReg
+            ? "Придумайте пароль (6–15 латинских символов) и выберите пол персонажа."
+            : "Введите пароль от вашего аккаунта для входа на SixSeven RP.";
+        $("btn-auth-submit").textContent = isReg ? "Создать аккаунт" : "Войти в игру";
+        $("auth-sex-row").classList.toggle("hidden", !isReg);
+        const errEl = $("auth-error");
+        if (errMsg && String(errMsg).length > 0) {
+            errEl.textContent = String(errMsg);
+            errEl.classList.remove("hidden");
+        } else {
+            errEl.classList.add("hidden");
+        }
+        $("auth-pass").value = "";
+        $("auth-overlay").classList.remove("hidden");
+        setTimeout(() => $("auth-pass").focus(), 60);
+    }
+
+    function hideAuthOverlay() {
+        $("auth-overlay").classList.add("hidden");
+    }
+
+    function openApanelOverlay(alvl, aname, playersPipe) {
+        const lvlNum = Number(alvl) || 0;
+        $("ap-admin-info").textContent = `${aname} • Админ ${lvlNum} ур.`;
+        const devTab = $("ap-tab-dev");
+        devTab.classList.toggle("hidden", lvlNum < 8);
+        if (lvlNum >= 8) renderDevPricesGrid();
+        else if (!$("ap-view-dev").classList.contains("hidden")) switchApanelTab("players");
+        apPlayers = String(playersPipe || "").split("|").filter(Boolean).map((row) => {
+            const [id, name, lvl, ping, hp, cash, rub, veh] = row.split("~");
+            return { id: Number(id), name, lvl: Number(lvl), ping: Number(ping), hp: Number(hp), cash: Number(cash), rub: Number(rub), veh: Number(veh) };
+        });
+        if (apPlayers.length > 0 && !apPlayers.some((p) => p.id === apSelectedId)) {
+            apSelectedId = apPlayers[0].id;
+        }
+        renderApanelPlayers();
+        $("apanel-overlay").classList.remove("hidden");
+    }
+
+    function renderApanelPlayers() {
+        const q = ($("ap-search").value || "").trim().toLowerCase();
+        const list = $("ap-players-list");
+        list.innerHTML = "";
+        const filtered = apPlayers.filter((p) => !q || p.name.toLowerCase().includes(q) || String(p.id) === q);
+        filtered.forEach((p) => {
+            const div = document.createElement("div");
+            div.className = "ap-p-row" + (p.id === apSelectedId ? " selected" : "");
+            div.innerHTML = `<div><strong>${p.name} [${p.id}]</strong><br/><span>LVL ${p.lvl} • ${fmtMoney(p.cash)} • ${p.rub} ₽</span></div><span>${p.ping} ms</span>`;
+            div.addEventListener("click", () => {
+                apSelectedId = p.id;
+                renderApanelPlayers();
+            });
+            list.appendChild(div);
+        });
+        const sel = apPlayers.find((p) => p.id === apSelectedId);
+        $("ap-sel-info").innerHTML = sel
+            ? `<strong>${sel.name} [ID ${sel.id}]</strong> • Уровень: ${sel.lvl} • HP: ${sel.hp} • Пинг: ${sel.ping} ms<br/>Наличные: ${fmtMoney(sel.cash)} • Донат: ${sel.rub} ₽ • VehID: ${sel.veh}`
+            : "Выберите игрока из списка слева";
+    }
+
+    function renderApanelLogs(logsPipe) {
+        const list = $("ap-logs-list");
+        list.innerHTML = "";
+        const rows = String(logsPipe || "").split("|").filter(Boolean);
+        if (rows.length === 0) {
+            list.innerHTML = `<div class="g-empty">Записей логов в этой категории пока нет.</div>`;
+            return;
+        }
+        rows.forEach((r) => {
+            const [lid, cat, actor, target, action, dt] = r.split("~");
+            const div = document.createElement("div");
+            div.className = "ap-log-row";
+            div.innerHTML = `<span>${dt}</span><span class="ap-log-cat ${cat}">${cat}</span><strong>${actor} → ${target}</strong><span>${action}</span>`;
+            list.appendChild(div);
+        });
+    }
+
+    function closeApanelOverlay(notifyServer) {
+        $("apanel-overlay").classList.add("hidden");
+        if (notifyServer) emitToServer("cef:admin_action", "close|0");
+    }
+
+    // Wire v2 UI events
+    $("d-btn-nickchange").addEventListener("click", () => {
+        const nick = ($("d-nick-input").value || "").trim();
+        if (nick.length < 3) { pushToast("error", "Смена ника", "Введите новый ник (3–20 символов)."); return; }
+        emitToServer("cef:donate_buy", "nickchange:" + nick);
+    });
+
+    $("btn-promo-apply").addEventListener("click", () => {
+        const code = ($("promo-input").value || "").trim();
+        if (code.length < 2) { pushToast("error", "Промокод", "Введите промокод."); return; }
+        emitToServer("cef:promo_use", code);
+        $("promo-input").value = "";
+    });
+
+    $("btn-daily-claim").addEventListener("click", () => {
+        if ($("btn-daily-claim").disabled) return;
+        emitToServer("cef:daily_claim", "claim");
+    });
+
+    document.querySelectorAll(".case-pick").forEach((el) => {
+        el.addEventListener("click", () => {
+            if (caseSpinning) return;
+            selectedCaseKey = el.dataset.case;
+            const price = el.dataset.price;
+            document.querySelectorAll(".case-pick").forEach((c) => c.classList.toggle("active", c === el));
+            $("btn-case-spin").textContent = `Крутить кейс — ${price} ₽`;
+            renderIdleCaseTrack(selectedCaseKey === "starter" ? 1 : (selectedCaseKey === "premium" ? 2 : 3));
+        });
+    });
+
+    $("btn-case-spin").addEventListener("click", () => {
+        if (caseSpinning) return;
+        emitToServer("cef:case_spin", selectedCaseKey);
+        if (!hasCef) playCaseRoulette(selectedCaseKey === "starter" ? 1 : 2, 2, "100 ₽", "ДЖЕКПОТ!", "legendary");
+    });
+    renderIdleCaseTrack(1);
+
+    $("btn-garage-close").addEventListener("click", () => closeGarageOverlay(true));
+    $("garage-overlay").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-ga]");
+        if (btn) emitToServer("cef:garage_action", btn.dataset.ga);
+    });
+
+    $("btn-car-close").addEventListener("click", () => closeCarOverlay(true));
+    document.querySelectorAll("[data-car-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (!btn.disabled) emitToServer("cef:car_action", btn.dataset.carAct);
+        });
+    });
+
+    document.querySelectorAll(".auth-sex-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            authSex = Number(btn.dataset.sex) || 1;
+            document.querySelectorAll(".auth-sex-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+    });
+    function submitCefAuth() {
+        const pass = $("auth-pass").value || "";
+        if (pass.length < 4) {
+            $("auth-error").textContent = "Введите пароль.";
+            $("auth-error").classList.remove("hidden");
+            return;
+        }
+        emitToServer("cef:auth_submit", `${authMode}|${pass}|${authSex}`);
+    }
+    $("btn-auth-submit").addEventListener("click", submitCefAuth);
+    $("auth-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") submitCefAuth(); });
+    $("btn-auth-classic").addEventListener("click", () => emitToServer("cef:auth_classic", "1"));
+
+    $("btn-apanel-close").addEventListener("click", () => closeApanelOverlay(true));
+    $("ap-btn-refresh").addEventListener("click", () => emitToServer("cef:admin_action", "refresh|0"));
+    $("ap-btn-specoff").addEventListener("click", () => emitToServer("cef:admin_action", "specoff|0"));
+    $("ap-search").addEventListener("input", renderApanelPlayers);
+
+    function switchApanelTab(which) {
+        $("ap-tab-players").classList.toggle("active", which === "players");
+        $("ap-tab-logs").classList.toggle("active", which === "logs");
+        $("ap-tab-dev").classList.toggle("active", which === "dev");
+        $("ap-view-players").classList.toggle("hidden", which !== "players");
+        $("ap-view-logs").classList.toggle("hidden", which !== "logs");
+        $("ap-view-dev").classList.toggle("hidden", which !== "dev");
+        if (which === "logs") emitToServer("cef:admin_logs", "all");
+        if (which === "dev") renderDevPricesGrid();
+    }
+
+    $("ap-tab-players").addEventListener("click", () => switchApanelTab("players"));
+    $("ap-tab-logs").addEventListener("click", () => switchApanelTab("logs"));
+    $("ap-tab-dev").addEventListener("click", () => switchApanelTab("dev"));
+
+    $("btn-dev-save-prices").addEventListener("click", () => {
+        const parts = [];
+        document.querySelectorAll(".dev-price-inp").forEach((inp) => {
+            const k = inp.dataset.priceKey;
+            const v = Math.floor(Number(inp.value) || 0);
+            if (k && v >= 1 && v <= 1000000) parts.push(`${k}~${v}`);
+        });
+        if (parts.length > 0) emitToServer("cef:dev_prices", "bulk|" + parts.join("|"));
+    });
+    $("btn-dev-reset-prices").addEventListener("click", () => {
+        emitToServer("cef:dev_prices", "reset");
+    });
+    document.querySelectorAll(".ap-log-flt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".ap-log-flt").forEach((b) => b.classList.toggle("active", b === btn));
+            emitToServer("cef:admin_logs", btn.dataset.logCat);
+        });
+    });
+    document.querySelectorAll("[data-ap-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (apSelectedId < 0) { pushToast("warning", "Админ-панель", "Выберите игрока слева."); return; }
+            const act = btn.dataset.apAct;
+            const param = ($("ap-param").value || "").trim().replace(/\|/g, " ");
+            const reason = ($("ap-reason").value || "").trim().replace(/\|/g, " ");
+            if (act === "mute") emitToServer("cef:admin_action", `mute|${apSelectedId}|${param || "15"}|${reason}`);
+            else if (act === "car" || act === "rub") emitToServer("cef:admin_action", `${act}|${apSelectedId}|${param}`);
+            else if (act === "warn" || act === "kick" || act === "ban") emitToServer("cef:admin_action", `${act}|${apSelectedId}|${reason}`);
+            else emitToServer("cef:admin_action", `${act}|${apSelectedId}`);
+        });
+    });
+
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (!$("garage-overlay").classList.contains("hidden")) { e.preventDefault(); closeGarageOverlay(true); }
+            else if (!$("car-overlay").classList.contains("hidden")) { e.preventDefault(); closeCarOverlay(true); }
+            else if (!$("apanel-overlay").classList.contains("hidden")) { e.preventDefault(); closeApanelOverlay(true); }
+        }
+    });
 })();
