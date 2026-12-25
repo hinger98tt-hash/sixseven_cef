@@ -130,6 +130,7 @@
     const SWEEP_DEG = 240; // clockwise to 390deg (bottom-right)
 
     let currentScale = 0;
+    let currentRealMax = 0;
     let targetSpeed = 0;
     let displaySpeed = 0;
     let speedoVisible = false;
@@ -186,8 +187,6 @@
                 g.appendChild(txt);
             }
         }
-        const tag = $("speedo-scale-tag");
-        if (tag) tag.textContent = maxSpd + " MAX";
     }
 
     function computeGear(spd, maxSpd, engineOn) {
@@ -211,9 +210,10 @@
         }
 
         const scale = currentScale || 280;
+        const realMax = currentRealMax || scale;
         const spdInt = Math.max(0, Math.round(displaySpeed));
         const ratio = Math.min(1, displaySpeed / scale);
-        const isRed = ratio >= 0.80;
+        const isRed = (displaySpeed / realMax) >= 0.85 || ratio >= 0.80;
 
         const digits = $("speedo-speed");
         digits.textContent = spdInt;
@@ -223,7 +223,7 @@
 
         const gearEl = $("speedo-gear");
         if (gearEl) {
-            gearEl.textContent = computeGear(spdInt, scale, speedoEngine);
+            gearEl.textContent = computeGear(spdInt, realMax, speedoEngine);
             gearEl.classList.toggle("redline", isRed && speedoEngine);
         }
 
@@ -247,10 +247,15 @@
         }
     }
 
-    function updateSpeedo(speed, fuel, maxFuel, engine, lights, locked, belt, hpPct, vehName, maxScale) {
+    function updateSpeedo(speed, fuel, maxFuel, engine, lights, locked, belt, hpPct, vehName, maxScale, realMax) {
         const spd = Math.max(0, Number(speed) || 0);
         const scale = Math.max(120, Number(maxScale) || (spd > 260 ? 320 : 280));
+        const actualMax = Math.max(0, Math.round(Number(realMax) || 0));
+        currentRealMax = actualMax > 0 ? actualMax : scale;
         buildSpeedoTicks(scale);
+
+        const tag = $("speedo-scale-tag");
+        if (tag) tag.textContent = currentRealMax + " MAX";
 
         targetSpeed = spd;
         speedoEngine = Number(engine) ? 1 : 0;
@@ -435,8 +440,8 @@
         });
 
         window.cef.on("speedo:visible", (vis) => setSpeedoVisible(Boolean(Number(vis))));
-        window.cef.on("speedo:update", (spd, fuel, maxFuel, eng, lgt, lock, belt, hpPct, vehName, maxScale) => {
-            updateSpeedo(spd, fuel, maxFuel, eng, lgt, lock, belt, hpPct, vehName, maxScale);
+        window.cef.on("speedo:update", (spd, fuel, maxFuel, eng, lgt, lock, belt, hpPct, vehName, maxScale, realMax) => {
+            updateSpeedo(spd, fuel, maxFuel, eng, lgt, lock, belt, hpPct, vehName, maxScale, realMax);
         });
 
         window.cef.on("menu:profile", (name, id, lvl, exp, expNeed, cash, bank, donate, phone, warns, zakon, narko, wanted, rank) => {
@@ -478,7 +483,7 @@
         updateHud(12, 47, 200, 1254800, 5400000, 88, 65, 76, 2, 14, 2, 35, 350);
 
         setSpeedoVisible(true);
-        updateSpeedo(pvSpeed, 134, 200, 1, 1, 1, 1, 92, "Porsche Panamera", 320);
+        updateSpeedo(pvSpeed, 134, 200, 1, 1, 1, 1, 92, "Porsche Panamera", 320, 285);
 
         updateMenuProfile("Max_Cloony", 12, 14, 34, 60, 1254800, 5400000, 350, 77412, 0, 85, 0, 2, 7);
         updateMenuDetails("Полиция LS", "Бизнесмен", "GOLD VIP", "Мужской", "Дом #142", "Бизнес #18", "12/12/2026", 0, 250, 2, 1, 1);
@@ -493,8 +498,8 @@
             setSpeedoVisible(pvSpeedoOn);
         });
         $("pv-drive").addEventListener("click", () => {
-            pvSpeed = (pvSpeed + 48) % 320;
-            updateSpeedo(pvSpeed, Math.max(15, 160 - Math.floor(pvSpeed / 2)), 200, 1, 1, 1, 1, 92, "Porsche Panamera", 320);
+            pvSpeed = (pvSpeed + 48) % 286;
+            updateSpeedo(pvSpeed, Math.max(15, 160 - Math.floor(pvSpeed / 2)), 200, 1, 1, 1, 1, 92, "Porsche Panamera", 320, 285);
         });
         $("pv-toast").addEventListener("click", () => {
             pushToast("success", "SixSeven CEF", "Интерфейс работает в режиме предпросмотра!");
