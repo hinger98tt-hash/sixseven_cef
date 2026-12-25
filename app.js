@@ -374,6 +374,82 @@
         }
     }
 
+    function updateMenuDonate(rub, totalSchet, vipLevel, hasAntiBh, warns, law, inOrg, gunFull, fightFull) {
+        const balance = Math.max(0, Number(rub) || 0);
+        const schet = Math.max(0, Number(totalSchet) || 0);
+        const vip = Number(vipLevel) || 0;
+        const antiBh = Boolean(Number(hasAntiBh));
+        const warnCnt = Math.max(0, Number(warns) || 0);
+        const lawVal = Number(law) || 0;
+        const member = Boolean(Number(inOrg));
+        const gunsMax = Boolean(Number(gunFull));
+        const fightMax = Boolean(Number(fightFull));
+
+        $("m-donate-big").textContent = fmtNum(balance) + " ₽";
+        $("m-donate").textContent = fmtNum(balance) + " ₽";
+        $("d-spent-total").textContent = "Всего вложено: $" + fmtNum(schet);
+        $("d-exchange-preview").textContent = "$" + fmtNum(balance * 2000);
+        $("d-btn-exchange").disabled = balance <= 0;
+
+        const vipNames = ["НЕТ VIP", "BRONZE VIP", "SILVER VIP", "GOLD VIP"];
+        const vipPill = $("d-vip-pill");
+        vipPill.textContent = vipNames[Math.min(3, Math.max(0, vip))];
+        vipPill.classList.toggle("active", vip > 0);
+        for (let v = 1; v <= 3; v++) {
+            const el = $("d-vip-" + v);
+            if (el) el.classList.toggle("active", vip >= v);
+        }
+
+        // Featured: Anti-BHOP (30 rub)
+        $("d-card-antibhop").classList.toggle("owned", antiBh);
+        $("d-antibhop-badge").classList.toggle("hidden", !antiBh);
+        const bhBtn = $("d-btn-antibhop");
+        bhBtn.disabled = antiBh;
+        bhBtn.classList.toggle("is-owned", antiBh);
+        bhBtn.textContent = antiBh ? "КУПЛЕНО" : "30 ₽";
+
+        // Gun skills (50 rub)
+        $("d-card-gun").classList.toggle("owned", gunsMax);
+        const gunBtn = $("d-btn-gun");
+        gunBtn.disabled = gunsMax;
+        gunBtn.classList.toggle("is-owned", gunsMax);
+        gunBtn.textContent = gunsMax ? "100%" : "50 ₽";
+
+        // Fight skills (50 rub)
+        $("d-card-fight").classList.toggle("owned", fightMax);
+        const fightBtn = $("d-btn-fight");
+        fightBtn.disabled = fightMax;
+        fightBtn.classList.toggle("is-owned", fightMax);
+        fightBtn.textContent = fightMax ? "100%" : "50 ₽";
+
+        // Respect (+10, 50 rub)
+        const respBtn = $("d-btn-respect");
+        respBtn.disabled = !member;
+        respBtn.classList.toggle("is-muted", !member);
+        respBtn.textContent = member ? "50 ₽" : "Нет орг.";
+
+        // Law (100, 50 rub)
+        const lawMax = lawVal >= 100;
+        $("d-card-law").classList.toggle("owned", lawMax);
+        const lawBtn = $("d-btn-law");
+        lawBtn.disabled = lawMax;
+        lawBtn.classList.toggle("is-owned", lawMax);
+        lawBtn.textContent = lawMax ? "100/100" : "50 ₽";
+
+        // Unwarn (100 rub)
+        $("d-warn-sub").textContent = "Активных варнов: " + warnCnt + " / 3";
+        const warnBtn = $("d-btn-unwarn");
+        warnBtn.disabled = warnCnt <= 0;
+        warnBtn.classList.toggle("is-muted", warnCnt <= 0);
+        warnBtn.textContent = warnCnt > 0 ? "100 ₽" : "Нет";
+
+        // Leave org (20 rub)
+        const leaveBtn = $("d-btn-leave");
+        leaveBtn.disabled = !member;
+        leaveBtn.classList.toggle("is-muted", !member);
+        leaveBtn.textContent = member ? "20 ₽" : "Нет орг.";
+    }
+
     // ==================== DOM LISTENERS ====================
     document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -390,6 +466,18 @@
         btn.addEventListener("click", () => {
             const act = btn.dataset.action;
             emitToServer("cef:menu_action", act);
+        });
+    });
+
+    document.querySelectorAll("[data-donate-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            const item = btn.dataset.donateBuy;
+            emitToServer("cef:donate_buy", item);
+            if (!hasCef && item === "antibhop") {
+                updateMenuDonate(320, 1200000, 1, 1, 0, 85, 1, 0, 0);
+                pushToast("success", "Анти-БХОП куплен!", "Падения при прыжке отключены навсегда (-30 ₽).");
+            }
         });
     });
 
@@ -453,6 +541,9 @@
         window.cef.on("menu:licenses", (drive, fly, boat, gun, biz, hudOn, speedoOn, menuOn, hideGtaOn) => {
             updateMenuLicenses(drive, fly, boat, gun, biz, hudOn, speedoOn, menuOn, hideGtaOn);
         });
+        window.cef.on("menu:donate", (rub, schet, vip, antiBh, warns, law, inOrg, gunFull, fightFull) => {
+            updateMenuDonate(rub, schet, vip, antiBh, warns, law, inOrg, gunFull, fightFull);
+        });
         window.cef.on("menu:toggles", (hudOn, speedoOn, menuOn, hideGtaOn) => {
             setToggleBtn("tog-hud", hudOn);
             setToggleBtn("tog-speedo", speedoOn);
@@ -488,6 +579,7 @@
         updateMenuProfile("Max_Cloony", 12, 14, 34, 60, 1254800, 5400000, 350, 77412, 0, 85, 0, 2, 7);
         updateMenuDetails("Полиция LS", "Бизнесмен", "GOLD VIP", "Мужской", "Дом #142", "Бизнес #18", "12/12/2026", 0, 250, 2, 1, 1);
         updateMenuLicenses(1, 1, 0, 1, 1, 1, 1, 1, 1);
+        updateMenuDonate(350, 1200000, 1, 0, 0, 85, 1, 0, 0);
 
         $("pv-menu").addEventListener("click", () => {
             if (menuOpen) closeMenu(false);

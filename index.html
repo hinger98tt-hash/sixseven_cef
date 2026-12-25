@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SixSeven RolePlay — CEF UI</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
@@ -261,34 +261,172 @@
                     </div>
                 </section>
 
-                <!-- TAB 3: DONATE & SERVER SECTIONS -->
+                <!-- TAB 3: PREMIUM DONATE STORE & SERVER SECTIONS -->
                 <section class="tab-panel" data-panel="3">
-                    <div class="donate-banner">
-                        <div>
-                            <div class="donate-label">Ваш донат-баланс</div>
-                            <div id="m-donate-big" class="donate-amount">0 ₽</div>
+                    <!-- Hero Balance & Instant Exchange Banner -->
+                    <div class="donate-hero">
+                        <div class="donate-hero-left">
+                            <div class="donate-hero-top">
+                                <span class="donate-kicker">SIXSEVEN STORE</span>
+                                <span id="d-vip-pill" class="donate-vip-pill">НЕТ VIP</span>
+                            </div>
+                            <div class="donate-balance-row">
+                                <span id="m-donate-big" class="donate-amount">0 ₽</span>
+                                <span id="d-spent-total" class="donate-spent">Всего вложено: $0</span>
+                            </div>
                         </div>
-                        <button class="btn-primary" data-action="donate">Открыть донат-меню</button>
+                        <div class="donate-hero-right">
+                            <div class="donate-rate">Курс: <strong>1 ₽ = $2,000</strong></div>
+                            <div class="donate-hero-actions">
+                                <button id="d-btn-exchange" class="btn-gold" data-donate-buy="exchange">Обменять на <span id="d-exchange-preview">$0</span></button>
+                                <button class="btn-ghost-sm" data-action="donate" title="Открыть классический диалог">Классика</button>
+                            </div>
+                        </div>
                     </div>
 
-                    <h3 class="section-title">Разделы сервера</h3>
-                    <div class="cards-grid">
-                        <button class="section-card" data-action="commands">
-                            <strong>Список команд</strong>
-                            <span>Обычные, чат, дом, бизнес, авто</span>
-                        </button>
-                        <button class="section-card" data-action="rules">
-                            <strong>Правила сервера</strong>
-                            <span>Основные правила SixSeven RP</span>
-                        </button>
-                        <button class="section-card" data-action="settings">
-                            <strong>Личные настройки</strong>
-                            <span>Игровые параметры аккаунта</span>
-                        </button>
-                        <button class="section-card" data-action="security">
-                            <strong>Безопасность</strong>
-                            <span>Смена пароля, E-Mail, защита</span>
-                        </button>
+                    <!-- Featured Item: Anti-BHOP (30 rub) -->
+                    <div id="d-card-antibhop" class="donate-featured">
+                        <div class="donate-feat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                        </div>
+                        <div class="donate-feat-body">
+                            <div class="donate-feat-title-row">
+                                <strong>Анти-БХОП</strong>
+                                <span class="donate-tag-hit">ХИТ • НАВСЕГДА</span>
+                                <span id="d-antibhop-badge" class="donate-owned-badge hidden">✓ АКТИВЕН</span>
+                            </div>
+                            <span>Отключает падение персонажа при беге с прыжком — комфортный бег по всей карте.</span>
+                        </div>
+                        <button id="d-btn-antibhop" class="donate-buy-btn featured" data-donate-buy="antibhop">30 ₽</button>
+                    </div>
+
+                    <!-- Store Grid -->
+                    <div class="donate-grid">
+                        <div id="d-card-gun" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic cyan">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                        <line x1="12" y1="2" x2="12" y2="5"></line>
+                                        <line x1="12" y1="19" x2="12" y2="22"></line>
+                                        <line x1="2" y1="12" x2="5" y2="12"></line>
+                                        <line x1="19" y1="12" x2="22" y2="12"></line>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Все скиллы оружия</strong>
+                                    <span>100% на все виды оружия</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-gun" class="donate-buy-btn" data-donate-buy="gun_skills">50 ₽</button>
+                        </div>
+
+                        <div id="d-card-fight" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic orange">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                                        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Все стили боя</strong>
+                                    <span>Бокс, Кунг-Фу, Кикбоксинг</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-fight" class="donate-buy-btn" data-donate-buy="fight_skills">50 ₽</button>
+                        </div>
+
+                        <div id="d-card-respect" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic gold">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>+10 респектов</strong>
+                                    <span>Очки уважения (/respect)</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-respect" class="donate-buy-btn" data-donate-buy="respect">50 ₽</button>
+                        </div>
+
+                        <div id="d-card-law" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic green">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Законопослушность</strong>
+                                    <span>Восстановление до 100</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-law" class="donate-buy-btn" data-donate-buy="law">50 ₽</button>
+                        </div>
+
+                        <div id="d-card-unwarn" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic red">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Снять 1 Warn</strong>
+                                    <span id="d-warn-sub">Активных варнов: 0 / 3</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-unwarn" class="donate-buy-btn" data-donate-buy="unwarn">100 ₽</button>
+                        </div>
+
+                        <div id="d-card-leave" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic slate">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                        <polyline points="16 17 21 12 16 7"></polyline>
+                                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Уволиться</strong>
+                                    <span>Выход из организации</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-leave" class="donate-buy-btn" data-donate-buy="leave_org">20 ₽</button>
+                        </div>
+                    </div>
+
+                    <!-- VIP Tiers Compact Strip -->
+                    <div class="vip-strip">
+                        <div id="d-vip-1" class="vip-tier">
+                            <strong>BRONZE VIP</strong>
+                            <span>/togphone • $1M</span>
+                        </div>
+                        <div id="d-vip-2" class="vip-tier">
+                            <strong>SILVER VIP</strong>
+                            <span>/admins • $5M</span>
+                        </div>
+                        <div id="d-vip-3" class="vip-tier">
+                            <strong>GOLD VIP</strong>
+                            <span>/uninviteme • $10M</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Server Sections Row -->
+                    <div class="quick-sections">
+                        <button class="quick-sec-btn" data-action="commands">Команды</button>
+                        <button class="quick-sec-btn" data-action="rules">Правила</button>
+                        <button class="quick-sec-btn" data-action="settings">Настройки</button>
+                        <button class="quick-sec-btn" data-action="security">Безопасность</button>
                     </div>
                 </section>
 
@@ -342,6 +480,6 @@
         <button id="pv-toast">Уведомление</button>
     </div>
 
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>
