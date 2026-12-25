@@ -9,6 +9,19 @@
         return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     }
 
+    function fmtMoney(n) {
+        return "$" + fmtNum(n);
+    }
+
+    function escHtml(s) {
+        return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
     function pad2(n) {
         return String(Number(n) || 0).padStart(2, "0");
     }
@@ -525,7 +538,6 @@
             card.className = "dev-price-card";
             card.innerHTML = `
                 <label>${m.label}</label>
-                <span class="dev-key">${m.key}</span>
                 <div class="dev-price-input-row">
                     <input class="v2-input dev-price-inp" type="number" min="1" max="1000000" data-price-key="${m.key}" value="${livePrices[m.key]}" />
                     <span class="dev-price-unit">${m.unit}</span>
@@ -607,7 +619,7 @@
     // ==================== SAMP-CEF EVENT BRIDGE ====================
     if (hasCef) {
         window.cef.on("hud:visible", (vis) => setHudVisible(Boolean(Number(vis))));
-        window.cef.on("hud:update", (id, online, maxP, cash, bank, hp, arm, hunger, wanted, lvl, hh, mm, donate) => {
+        window.cef.on("hud:update", (id, online, maxP, cash, bank, hp, arm, hunger, wanted, lvl, hh, mm, donate, _playerName) => {
             updateHud(id, online, maxP, cash, bank, hp, arm, hunger, wanted, lvl, hh, mm, donate);
         });
 
@@ -616,7 +628,7 @@
             updateSpeedo(spd, fuel, maxFuel, eng, lgt, lock, belt, hpPct, vehName, maxScale, realMax);
         });
 
-        window.cef.on("menu:profile", (name, id, lvl, exp, expNeed, cash, bank, donate, phone, warns, zakon, narko, wanted, rank) => {
+        window.cef.on("menu:profile", (name, id, lvl, exp, expNeed, cash, bank, donate, phone, warns, zakon, narko, wanted, rank, _adminLvl) => {
             updateMenuProfile(name, id, lvl, exp, expNeed, cash, bank, donate, phone, warns, zakon, narko, wanted, rank);
         });
         window.cef.on("menu:details", (org, job, status, sex, house, biz, regDate, drugs, mats, keys, pb, dir) => {
@@ -842,13 +854,12 @@
             card.className = "g-card";
             card.innerHTML = `
                 <div class="g-card-top">
-                    <strong>${name}</strong>
-                    <span class="g-speed-pill">${maxKmh} км/ч</span>
+                    <strong>${escHtml(name)}</strong>
+                    <span class="g-speed-pill">${escHtml(maxKmh)} км/ч</span>
                 </div>
-                <div class="v2-sub">Модель FLA ID ${mid} • Сохраняется навсегда в БД</div>
                 <div class="g-btns">
-                    <button class="g-btn-cash" data-ga="buy_cash:${mid}">Купить ${fmtMoney(pCash)}</button>
-                    <button class="g-btn-rub" data-ga="buy_rub:${mid}">Купить ${fmtNum(pRub)} ₽</button>
+                    <button class="g-btn-cash" data-ga="buy_cash:${escHtml(mid)}">${fmtMoney(pCash)}</button>
+                    <button class="g-btn-rub" data-ga="buy_rub:${escHtml(mid)}">${fmtNum(pRub)} ₽</button>
                 </div>`;
             catEl.appendChild(card);
         });
@@ -866,14 +877,14 @@
                 div.className = "g-owned-row";
                 div.innerHTML = `
                     <div>
-                        <strong>${name} (#${dbId})</strong>
-                        <span>ID ${mid} • ${isSp ? "Заспавнен" : "В гараже"} • ${Number(parked) === 1 ? "Точка парковки задана" : "Спавн рядом"}</span>
+                        <strong>${escHtml(name)}</strong>
+                        <span>${isSp ? "На карте" : "В гараже"} · ${Number(parked) === 1 ? "Припарковано" : "Спавн рядом"}</span>
                     </div>
                     <div class="g-owned-acts">
-                        <button class="primary" data-ga="spawn:${dbId}">${isSp ? "Переспавнить" : "Заспавнить"}</button>
-                        <button data-ga="find:${dbId}">GPS</button>
-                        <button data-ga="park:${dbId}">Парковать</button>
-                        <button class="danger" data-ga="sell:${dbId}">Продать (50%)</button>
+                        <button class="primary" data-ga="spawn:${escHtml(dbId)}">${isSp ? "Доставить" : "Заспавнить"}</button>
+                        <button data-ga="find:${escHtml(dbId)}">GPS</button>
+                        <button data-ga="park:${escHtml(dbId)}">Парковать</button>
+                        <button class="danger" data-ga="sell:${escHtml(dbId)}">Продать</button>
                     </div>`;
                 ownEl.appendChild(div);
             });
@@ -958,7 +969,7 @@
         filtered.forEach((p) => {
             const div = document.createElement("div");
             div.className = "ap-p-row" + (p.id === apSelectedId ? " selected" : "");
-            div.innerHTML = `<div><strong>${p.name} [${p.id}]</strong><br/><span>LVL ${p.lvl} • ${fmtMoney(p.cash)} • ${p.rub} ₽</span></div><span>${p.ping} ms</span>`;
+            div.innerHTML = `<div><strong>${escHtml(p.name)} [${p.id}]</strong><br/><span>LVL ${p.lvl} · ${fmtMoney(p.cash)} · ${p.rub} ₽</span></div><span>${p.ping} ms</span>`;
             div.addEventListener("click", () => {
                 apSelectedId = p.id;
                 renderApanelPlayers();
@@ -967,7 +978,7 @@
         });
         const sel = apPlayers.find((p) => p.id === apSelectedId);
         $("ap-sel-info").innerHTML = sel
-            ? `<strong>${sel.name} [ID ${sel.id}]</strong> • Уровень: ${sel.lvl} • HP: ${sel.hp} • Пинг: ${sel.ping} ms<br/>Наличные: ${fmtMoney(sel.cash)} • Донат: ${sel.rub} ₽ • VehID: ${sel.veh}`
+            ? `<strong>${escHtml(sel.name)} [ID ${sel.id}]</strong> · Уровень: ${sel.lvl} · HP: ${sel.hp} · Пинг: ${sel.ping} ms<br/>Наличные: ${fmtMoney(sel.cash)} · Донат: ${sel.rub} ₽ · VehID: ${sel.veh}`
             : "Выберите игрока из списка слева";
     }
 
@@ -981,9 +992,10 @@
         }
         rows.forEach((r) => {
             const [lid, cat, actor, target, action, dt] = r.split("~");
+            const safeCat = ["donate", "punish", "promo", "cars"].includes(cat) ? cat : "info";
             const div = document.createElement("div");
             div.className = "ap-log-row";
-            div.innerHTML = `<span>${dt}</span><span class="ap-log-cat ${cat}">${cat}</span><strong>${actor} → ${target}</strong><span>${action}</span>`;
+            div.innerHTML = `<span>${escHtml(dt)}</span><span class="ap-log-cat ${safeCat}">${escHtml(cat)}</span><strong>${escHtml(actor)} → ${escHtml(target)}</strong><span>${escHtml(action)}</span>`;
             list.appendChild(div);
         });
     }
@@ -1056,6 +1068,11 @@
             $("auth-error").classList.remove("hidden");
             return;
         }
+        if (pass.includes("|") || pass.includes(" ")) {
+            $("auth-error").textContent = "Пароль не может содержать пробелы или символ |.";
+            $("auth-error").classList.remove("hidden");
+            return;
+        }
         emitToServer("cef:auth_submit", `${authMode}|${pass}|${authSex}`);
     }
     $("btn-auth-submit").addEventListener("click", submitCefAuth);
@@ -1107,8 +1124,9 @@
             const param = ($("ap-param").value || "").trim().replace(/\|/g, " ");
             const reason = ($("ap-reason").value || "").trim().replace(/\|/g, " ");
             if (act === "mute") emitToServer("cef:admin_action", `mute|${apSelectedId}|${param || "15"}|${reason}`);
+            else if (act === "ban") emitToServer("cef:admin_action", `ban|${apSelectedId}|${param || "7"}|${reason}`);
             else if (act === "car" || act === "rub") emitToServer("cef:admin_action", `${act}|${apSelectedId}|${param}`);
-            else if (act === "warn" || act === "kick" || act === "ban") emitToServer("cef:admin_action", `${act}|${apSelectedId}|${reason}`);
+            else if (act === "warn" || act === "kick") emitToServer("cef:admin_action", `${act}|${apSelectedId}|${reason}`);
             else emitToServer("cef:admin_action", `${act}|${apSelectedId}`);
         });
     });
