@@ -272,6 +272,10 @@
 
         targetSpeed = spd;
         speedoEngine = Number(engine) ? 1 : 0;
+        const gearEl = $("speedo-gear");
+        if (gearEl) {
+            gearEl.textContent = computeGear(Math.round(displaySpeed), currentRealMax, speedoEngine);
+        }
         if (!speedoRafId) {
             speedoRafId = requestAnimationFrame(renderSpeedoFrame);
         }

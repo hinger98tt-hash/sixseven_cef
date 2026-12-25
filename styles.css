@@ -86,6 +86,7 @@ input, textarea {
 .toast.success { border-left-color: var(--green); }
 .toast.error   { border-left-color: var(--red); }
 .toast.warning { border-left-color: var(--amber); }
+.toast.info    { border-left-color: var(--ice); }
 .toast-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 2px; }
 .toast-msg { font-size: 12px; color: var(--text-sub); }
 
@@ -163,6 +164,8 @@ input, textarea {
 .ic-hp { color: var(--white); }
 .ic-arm { color: var(--ice); }
 .ic-hunger { color: rgba(248, 250, 252, 0.6); }
+.hud-wanted { display: flex; gap: 3px; justify-content: flex-end; min-height: 14px; }
+.wanted-star { color: var(--amber); font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgba(251, 191, 36, 0.45); }
 
 /* ==================== SPEEDOMETER (MONOCHROME INSTRUMENT CLUSTER) ==================== */
 .speedo {
@@ -204,8 +207,10 @@ input, textarea {
 .speedo-ticks text { fill: rgba(248, 250, 252, 0.45); font-size: 8.5px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
 
 .speedo-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 22px; }
-.speedo-gear { font-size: 10.5px; font-weight: 800; color: var(--ice); letter-spacing: 0.8px; }
-.speedo-digits { font-size: 40px; font-weight: 800; line-height: 1; color: var(--white); letter-spacing: -1.5px; }
+.speedo-gear { font-size: 10.5px; font-weight: 800; color: var(--ice); letter-spacing: 0.8px; transition: color 0.15s ease; }
+.speedo-gear.redline { color: var(--red); }
+.speedo-digits { font-size: 40px; font-weight: 800; line-height: 1; color: var(--white); letter-spacing: -1.5px; transition: color 0.15s ease; }
+.speedo-digits.redline { color: var(--red); }
 .speedo-unit { font-size: 9.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 1.4px; margin-top: 2px; }
 
 .speedo-fuel-row { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
@@ -224,12 +229,18 @@ input, textarea {
     font-weight: 800;
     letter-spacing: 0.5px;
     color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    opacity: 0.52;
+    transition: all 0.15s ease;
 }
-.ind-pill.on { color: var(--white); background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.16); }
-.ind-pill.warn { color: var(--amber); background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.28); }
-.ind-pill.danger { color: var(--red); background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.28); }
+.ind-pill.on       { opacity: 1; color: var(--white); background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.18); }
+.ind-pill.on-cyan  { opacity: 1; color: var(--ice);   background: rgba(92, 200, 255, 0.16);  border-color: rgba(92, 200, 255, 0.45); box-shadow: 0 0 8px rgba(92, 200, 255, 0.18); }
+.ind-pill.on-gold  { opacity: 1; color: var(--amber); background: rgba(251, 191, 36, 0.16);  border-color: rgba(251, 191, 36, 0.42); }
+.ind-pill.on-green { opacity: 1; color: var(--green); background: rgba(52, 211, 153, 0.14);  border-color: rgba(52, 211, 153, 0.38); }
+.ind-pill.on-red   { opacity: 1; color: var(--red);   background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.42); }
+.ind-pill.warn     { opacity: 1; color: var(--amber); background: rgba(251, 191, 36, 0.12);  border-color: rgba(251, 191, 36, 0.28); }
+.ind-pill.danger   { opacity: 1; color: var(--red);   background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.28); }
 
 /* ==================== PLAYER MENU /mm (STEALTH MONO MODAL) ==================== */
 .menu-backdrop {
