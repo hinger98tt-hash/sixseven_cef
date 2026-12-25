@@ -394,7 +394,8 @@
         respect: 50, law: 50, unwarn: 100, leave_org: 20, nickchange: 100,
         vip_1: 150, vip_2: 350, vip_3: 700,
         case_starter: 25, case_premium: 75, case_auto: 150,
-        exchange_rate: 2000, car_15000_rub: 250, car_15001_rub: 450
+        exchange_rate: 2000, car_15000_rub: 250, car_15001_rub: 450,
+        car_15002_rub: 400, car_15003_rub: 480, car_15004_rub: 360, car_15005_rub: 180
     };
     const DEV_PRICE_META = [
         { key: "antibhop", label: "Анти-БХОП (навсегда)", unit: "₽" },
@@ -411,10 +412,14 @@
         { key: "vip_3", label: "GOLD VIP", unit: "₽" },
         { key: "case_starter", label: "Стартовый кейс", unit: "₽" },
         { key: "case_premium", label: "Премиум кейс", unit: "₽" },
-        { key: "case_auto", label: "Авто-кейс FLA", unit: "₽" },
+        { key: "case_auto", label: "Авто-кейс", unit: "₽" },
         { key: "exchange_rate", label: "Курс 1 ₽ -> $", unit: "$" },
         { key: "car_15000_rub", label: "Mercedes G63 AMG", unit: "₽" },
-        { key: "car_15001_rub", label: "Porsche Panamera", unit: "₽" }
+        { key: "car_15001_rub", label: "Porsche Panamera", unit: "₽" },
+        { key: "car_15002_rub", label: "Audi RS6 Avant", unit: "₽" },
+        { key: "car_15003_rub", label: "Nissan GT-R R35", unit: "₽" },
+        { key: "car_15004_rub", label: "Mercedes E63 S", unit: "₽" },
+        { key: "car_15005_rub", label: "Mitsubishi Pajero", unit: "₽" }
     ];
 
     function updateMenuDonate(rub, totalSchet, vipLevel, hasAntiBh, warns, law, inOrg, gunFull, fightFull) {
@@ -742,8 +747,12 @@
             { title: "$450,000", sub: "На авто", rarity: "common" },
             { title: "180 ₽", sub: "Донат", rarity: "rare" },
             { title: "GOLD VIP", sub: "Макс VIP", rarity: "epic" },
+            { title: "Pajero", sub: "В /garage", rarity: "epic" },
             { title: "G63 AMG", sub: "В /garage", rarity: "legendary" },
-            { title: "Panamera", sub: "В /garage", rarity: "legendary" }
+            { title: "E63 S", sub: "В /garage", rarity: "legendary" },
+            { title: "Audi RS6", sub: "В /garage", rarity: "legendary" },
+            { title: "Panamera", sub: "В /garage", rarity: "legendary" },
+            { title: "GT-R R35", sub: "В /garage", rarity: "legendary" }
         ]
     };
 
