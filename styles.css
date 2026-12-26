@@ -827,6 +827,20 @@ input, textarea {
 .ap-log-cat.server { color: var(--ice); }
 
 /* Extended /apanel sections (level-gated) */
+.ap-head-top { border-bottom: 1px solid var(--border-hair); padding: 13px 18px; }
+.ap-title-wrap { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.ap-title-wrap h2 { white-space: nowrap; }
+.ap-title-wrap .v2-sub { white-space: nowrap; }
+.ap-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ap-head-actions button { white-space: nowrap; }
+.ap-tabs-bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 18px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-hair);
+    overflow-x: auto;
+}
+.ap-tabs-bar .ap-tab-btn { white-space: nowrap; flex-shrink: 0; }
 .ap-scroll-view {
     display: flex; flex-direction: column; gap: 12px;
     padding: 14px 18px; flex: 1; min-height: 0; overflow-y: auto;

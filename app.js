@@ -314,13 +314,22 @@
         menuOpen = true;
         switchTab(tabIdx || 0);
         $("menu-backdrop").classList.remove("hidden");
+        setFocus(true);
+    }
+
+    function hasAnyOverlayOpen() {
+        return !($("menu-backdrop").classList.contains("hidden")
+            && $("garage-overlay").classList.contains("hidden")
+            && $("car-overlay").classList.contains("hidden")
+            && $("auth-overlay").classList.contains("hidden")
+            && $("apanel-overlay").classList.contains("hidden"));
     }
 
     function closeMenu(notifyServer) {
         if (!menuOpen && $("menu-backdrop").classList.contains("hidden")) return;
         menuOpen = false;
         $("menu-backdrop").classList.add("hidden");
-        setFocus(false);
+        if (!hasAnyOverlayOpen()) setFocus(false);
         if (notifyServer) {
             emitToServer("cef:menu_close");
         }
@@ -1023,11 +1032,15 @@
         }
 
         $("garage-overlay").classList.remove("hidden");
+        setFocus(true);
     }
 
     function closeGarageOverlay(notifyServer) {
         $("garage-overlay").classList.add("hidden");
-        if (notifyServer) emitToServer("cef:garage_action", "close");
+        if (notifyServer) {
+            setFocus(false);
+            emitToServer("cef:garage_action", "close");
+        }
     }
 
     function openCarOverlay(vname, eng, lgt, lock, hood, trunk, alm, belt, isVip, isCustomOwned) {
@@ -1042,11 +1055,15 @@
         $("car-btn-fix").disabled = !Boolean(Number(isVip));
         $("car-btn-park").disabled = !Boolean(Number(isCustomOwned));
         $("car-overlay").classList.remove("hidden");
+        setFocus(true);
     }
 
     function closeCarOverlay(notifyServer) {
         $("car-overlay").classList.add("hidden");
-        if (notifyServer) emitToServer("cef:car_action", "close");
+        if (notifyServer) {
+            setFocus(false);
+            emitToServer("cef:car_action", "close");
+        }
     }
 
     function showAuthOverlay(mode, nick, errMsg) {
@@ -1068,11 +1085,13 @@
         }
         $("auth-pass").value = "";
         $("auth-overlay").classList.remove("hidden");
+        setFocus(true);
         setTimeout(() => $("auth-pass").focus(), 60);
     }
 
     function hideAuthOverlay() {
         $("auth-overlay").classList.add("hidden");
+        setFocus(false);
     }
 
     function applyApanelAccess(lvlNum) {
@@ -1104,6 +1123,7 @@
         renderApanelPlayers();
         hideApanelConfirm();
         $("apanel-overlay").classList.remove("hidden");
+        setFocus(true);
     }
 
     function updateApanelState(radioOn, elecOn, candsPipe, richPipe, banksPipe, statsPipe) {
@@ -1274,7 +1294,10 @@
 
     function closeApanelOverlay(notifyServer) {
         $("apanel-overlay").classList.add("hidden");
-        if (notifyServer) emitToServer("cef:admin_action", "close|0");
+        if (notifyServer) {
+            setFocus(false);
+            emitToServer("cef:admin_action", "close|0");
+        }
     }
 
     // Wire v2 UI events

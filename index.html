@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SixSeven RolePlay — CEF UI</title>
-    <link rel="stylesheet" href="styles.css?v=9" />
+    <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
@@ -666,23 +666,25 @@
     <!-- ==================== OVERLAY: ADMIN PANEL (/apanel) ==================== -->
     <div id="apanel-overlay" class="v2-overlay hidden">
         <div class="v2-modal v2-modal-xl">
-            <div class="v2-head">
-                <div>
+            <div class="v2-head ap-head-top">
+                <div class="ap-title-wrap">
                     <h2>Админ-панель</h2>
                     <span id="ap-admin-info" class="v2-sub">Администратор</span>
                 </div>
                 <div class="ap-head-actions">
-                    <button id="ap-tab-players" class="ap-tab-btn active" data-ap-tab="players" data-min-lvl="1">Игроки</button>
-                    <button id="ap-tab-events" class="ap-tab-btn" data-ap-tab="events" data-min-lvl="1">Сервер</button>
-                    <button id="ap-tab-offline" class="ap-tab-btn hidden" data-ap-tab="offline" data-min-lvl="2">Оффлайн</button>
-                    <button id="ap-tab-cmds" class="ap-tab-btn" data-ap-tab="cmds" data-min-lvl="1">Команды</button>
-                    <button id="ap-tab-logs" class="ap-tab-btn" data-ap-tab="logs" data-min-lvl="1">Логи</button>
-                    <button id="ap-tab-dev" class="ap-tab-btn dev hidden" data-ap-tab="dev" data-min-lvl="8">Разработчик</button>
-                    <button id="ap-tab-prices" class="ap-tab-btn dev hidden" data-ap-tab="prices" data-min-lvl="8">Цены</button>
                     <button id="ap-btn-refresh" class="quick-sec-btn">Обновить</button>
                     <button id="ap-btn-specoff" class="quick-sec-btn">Стоп слежка</button>
                     <button id="btn-apanel-close" class="btn-icon-close">&times;</button>
                 </div>
+            </div>
+            <div class="ap-tabs-bar">
+                <button id="ap-tab-players" class="ap-tab-btn active" data-ap-tab="players" data-min-lvl="1">Игроки</button>
+                <button id="ap-tab-events" class="ap-tab-btn" data-ap-tab="events" data-min-lvl="1">Сервер</button>
+                <button id="ap-tab-offline" class="ap-tab-btn hidden" data-ap-tab="offline" data-min-lvl="2">Оффлайн</button>
+                <button id="ap-tab-cmds" class="ap-tab-btn" data-ap-tab="cmds" data-min-lvl="1">Команды</button>
+                <button id="ap-tab-logs" class="ap-tab-btn" data-ap-tab="logs" data-min-lvl="1">Логи</button>
+                <button id="ap-tab-dev" class="ap-tab-btn dev hidden" data-ap-tab="dev" data-min-lvl="8">Разработчик</button>
+                <button id="ap-tab-prices" class="ap-tab-btn dev hidden" data-ap-tab="prices" data-min-lvl="8">Цены</button>
             </div>
 
             <!-- AP TAB 1: PLAYERS (1+) -->
@@ -890,6 +892,6 @@
         <button id="pv-toast">Уведомление</button>
     </div>
 
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=10"></script>
 </body>
 </html>
