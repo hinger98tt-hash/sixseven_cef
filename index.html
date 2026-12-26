@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SixSeven RolePlay — CEF UI</title>
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
@@ -672,15 +672,20 @@
                     <span id="ap-admin-info" class="v2-sub">Администратор</span>
                 </div>
                 <div class="ap-head-actions">
-                    <button id="ap-tab-players" class="ap-tab-btn active">Игроки</button>
-                    <button id="ap-tab-logs" class="ap-tab-btn">Логи</button>
-                    <button id="ap-tab-dev" class="ap-tab-btn dev hidden">Цены</button>
+                    <button id="ap-tab-players" class="ap-tab-btn active" data-ap-tab="players" data-min-lvl="1">Игроки</button>
+                    <button id="ap-tab-events" class="ap-tab-btn" data-ap-tab="events" data-min-lvl="1">Сервер</button>
+                    <button id="ap-tab-offline" class="ap-tab-btn hidden" data-ap-tab="offline" data-min-lvl="2">Оффлайн</button>
+                    <button id="ap-tab-cmds" class="ap-tab-btn" data-ap-tab="cmds" data-min-lvl="1">Команды</button>
+                    <button id="ap-tab-logs" class="ap-tab-btn" data-ap-tab="logs" data-min-lvl="1">Логи</button>
+                    <button id="ap-tab-dev" class="ap-tab-btn dev hidden" data-ap-tab="dev" data-min-lvl="8">Разработчик</button>
+                    <button id="ap-tab-prices" class="ap-tab-btn dev hidden" data-ap-tab="prices" data-min-lvl="8">Цены</button>
                     <button id="ap-btn-refresh" class="quick-sec-btn">Обновить</button>
                     <button id="ap-btn-specoff" class="quick-sec-btn">Стоп слежка</button>
                     <button id="btn-apanel-close" class="btn-icon-close">&times;</button>
                 </div>
             </div>
 
+            <!-- AP TAB 1: PLAYERS (1+) -->
             <div id="ap-view-players" class="ap-split">
                 <div class="ap-left">
                     <input id="ap-search" class="v2-input" type="text" placeholder="Поиск по нику или ID..." />
@@ -693,23 +698,117 @@
                         <input id="ap-reason" class="v2-input" type="text" placeholder="Причина наказания" />
                     </div>
                     <div class="ap-act-grid">
-                        <button class="ap-act-btn" data-ap-act="spec">Слежка</button>
-                        <button class="ap-act-btn" data-ap-act="tp_to">ТП к нему</button>
-                        <button class="ap-act-btn" data-ap-act="tp_here">ТП к себе</button>
-                        <button class="ap-act-btn" data-ap-act="heal">HP + Броня</button>
-                        <button class="ap-act-btn" data-ap-act="slap">Slap</button>
-                        <button class="ap-act-btn" data-ap-act="freeze">Freeze</button>
-                        <button class="ap-act-btn" data-ap-act="unfreeze">Unfreeze</button>
-                        <button class="ap-act-btn cyan" data-ap-act="car">Выдать авто</button>
-                        <button class="ap-act-btn gold" data-ap-act="rub">Выдать ₽ (8+)</button>
-                        <button class="ap-act-btn warn" data-ap-act="mute">Mute</button>
-                        <button class="ap-act-btn warn" data-ap-act="warn">Warn</button>
-                        <button class="ap-act-btn danger" data-ap-act="kick">Kick</button>
-                        <button class="ap-act-btn danger" data-ap-act="ban">Ban</button>
+                        <button class="ap-act-btn" data-ap-act="spec" data-min-lvl="1">Слежка</button>
+                        <button class="ap-act-btn" data-ap-act="tp_to" data-min-lvl="1">ТП к нему</button>
+                        <button class="ap-act-btn" data-ap-act="tp_here" data-min-lvl="1">ТП к себе</button>
+                        <button class="ap-act-btn" data-ap-act="heal" data-min-lvl="1">HP + Броня</button>
+                        <button class="ap-act-btn" data-ap-act="slap" data-min-lvl="1">Slap</button>
+                        <button class="ap-act-btn" data-ap-act="freeze" data-min-lvl="1">Freeze</button>
+                        <button class="ap-act-btn" data-ap-act="unfreeze" data-min-lvl="1">Unfreeze</button>
+                        <button class="ap-act-btn cyan" data-ap-act="car" data-min-lvl="3">Выдать авто</button>
+                        <button class="ap-act-btn gold" data-ap-act="rub" data-min-lvl="8">Выдать ₽</button>
+                        <button class="ap-act-btn warn" data-ap-act="mute" data-min-lvl="1">Mute</button>
+                        <button class="ap-act-btn warn" data-ap-act="warn" data-min-lvl="2">Warn</button>
+                        <button class="ap-act-btn danger" data-ap-act="kick" data-min-lvl="2">Kick</button>
+                        <button class="ap-act-btn danger" data-ap-act="ban" data-min-lvl="4">Ban</button>
                     </div>
                 </div>
             </div>
 
+            <!-- AP TAB 2: SERVER & EVENTS (1+, sub-blocks gated 2+, 3+, 5+) -->
+            <div id="ap-view-events" class="ap-scroll-view hidden">
+                <div class="ap-cards-grid">
+                    <div class="ap-section-card" data-min-lvl="1">
+                        <div class="ap-card-head">
+                            <strong>Онлайн-радио сервера</strong>
+                            <span id="ap-radio-pill" class="ap-status-pill on">ВКЛ</span>
+                        </div>
+                        <p class="ap-card-desc">Включает или отключает доступ к онлайн-радио для всех игроков.</p>
+                        <button id="ap-btn-radio" class="ap-act-btn cyan" data-ap-srv="radio_toggle">Переключить RADIO</button>
+                    </div>
+
+                    <div class="ap-section-card" data-min-lvl="2">
+                        <div class="ap-card-head">
+                            <strong>Очистка чата</strong>
+                            <span class="ap-lvl-tag">2+ ур.</span>
+                        </div>
+                        <p class="ap-card-desc">Мгновенно очищает общий чат для всех игроков на сервере.</p>
+                        <button class="ap-act-btn warn" data-ap-srv="clearchat">Очистить всем чат</button>
+                    </div>
+
+                    <div class="ap-section-card" data-min-lvl="5">
+                        <div class="ap-card-head">
+                            <strong>Мероприятия сервера</strong>
+                            <span class="ap-lvl-tag">5+ ур.</span>
+                        </div>
+                        <p class="ap-card-desc">Запуск общесерверных ивентов с регистрацией через 5 минут.</p>
+                        <div class="ap-btn-pair">
+                            <button class="ap-act-btn cyan" data-ap-srv="apaint">Начать пейнтбол</button>
+                            <button class="ap-act-btn gold" data-ap-srv="arace">Начать гонку</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-section-card" data-min-lvl="3">
+                    <div class="ap-card-head">
+                        <strong>Система выборов губернатора</strong>
+                        <div class="ap-head-badges">
+                            <span id="ap-elec-pill" class="ap-status-pill off">НЕ АКТИВНЫ</span>
+                            <span class="ap-lvl-tag">3+ ур.</span>
+                        </div>
+                    </div>
+                    <div id="ap-elec-cands" class="ap-cands-grid"></div>
+                    <div class="ap-btn-row">
+                        <button class="ap-act-btn cyan" data-ap-srv="elec_start">Начать выборы</button>
+                        <button class="ap-act-btn" data-ap-srv="elec_edit">Изменить кандидатов</button>
+                        <button class="ap-act-btn danger" data-ap-srv="elec_stop">Завершить выборы</button>
+                    </div>
+                </div>
+
+                <div class="ap-section-card" data-min-lvl="1">
+                    <div class="ap-card-head">
+                        <strong>Мажоры онлайн ($1,000,000+)</strong>
+                        <span id="ap-rich-count" class="ap-lvl-tag">0 игроков</span>
+                    </div>
+                    <div id="ap-rich-list" class="ap-rich-list"></div>
+                </div>
+            </div>
+
+            <!-- AP TAB 3: OFFLINE ACTIONS (2+, unlead 5+) -->
+            <div id="ap-view-offline" class="ap-scroll-view hidden">
+                <div class="ap-cards-grid ap-cards-two">
+                    <div class="ap-section-card" data-min-lvl="2">
+                        <div class="ap-card-head">
+                            <strong>OFFLINE: Посадить в присон</strong>
+                            <span class="ap-lvl-tag">2+ ур.</span>
+                        </div>
+                        <p class="ap-card-desc">Отправляет оффлайн-аккаунт в тюрьму на 60 минут (Jailed = 4, 3600 сек.).</p>
+                        <input id="ap-off-prison-nick" class="v2-input" type="text" maxlength="24" placeholder="Точный ник игрока (Name_Surname)" />
+                        <button id="ap-btn-off-prison" class="ap-act-btn warn">Посадить в присон (60 мин)</button>
+                    </div>
+
+                    <div class="ap-section-card" data-min-lvl="5">
+                        <div class="ap-card-head">
+                            <strong>OFFLINE: Снять с лидерки</strong>
+                            <span class="ap-lvl-tag">5+ ур.</span>
+                        </div>
+                        <p class="ap-card-desc">Снимает оффлайн-игрока с должности лидера и увольняет из организации.</p>
+                        <input id="ap-off-unlead-nick" class="v2-input" type="text" maxlength="24" placeholder="Точный ник лидера (Name_Surname)" />
+                        <button id="ap-btn-off-unlead" class="ap-act-btn danger">Снять с лидерки оффлайн</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AP TAB 4: ADMIN COMMANDS REFERENCE (1..10, filtered <= adminLvl) -->
+            <div id="ap-view-cmds" class="ap-scroll-view hidden">
+                <div class="ap-cmds-bar">
+                    <div id="ap-cmds-lvls" class="ap-log-filters"></div>
+                    <input id="ap-cmds-search" class="v2-input ap-cmds-search" type="text" placeholder="Поиск команды..." />
+                </div>
+                <div id="ap-cmds-list" class="ap-cmds-list"></div>
+            </div>
+
+            <!-- AP TAB 5: MYSQL LOGS (1+) -->
             <div id="ap-view-logs" class="ap-logs-view hidden">
                 <div class="ap-log-filters">
                     <button class="ap-log-flt active" data-log-cat="all">Все</button>
@@ -717,11 +816,56 @@
                     <button class="ap-log-flt" data-log-cat="punish">Наказания</button>
                     <button class="ap-log-flt" data-log-cat="promo">Промокоды</button>
                     <button class="ap-log-flt" data-log-cat="cars">Авто</button>
+                    <button class="ap-log-flt" data-log-cat="server">Сервер</button>
                 </div>
                 <div id="ap-logs-list" class="ap-logs-list"></div>
             </div>
 
-            <div id="ap-view-dev" class="ap-dev-view hidden">
+            <!-- AP TAB 6: DEVELOPER (8+ ONLY) -->
+            <div id="ap-view-dev" class="ap-scroll-view hidden">
+                <div id="ap-confirm-bar" class="ap-confirm-bar hidden">
+                    <span id="ap-confirm-text">Подтвердить опасное действие?</span>
+                    <div class="ap-dev-btns">
+                        <button id="ap-confirm-cancel" class="quick-sec-btn">Отмена</button>
+                        <button id="ap-confirm-yes" class="ap-act-btn danger">Подтвердить</button>
+                    </div>
+                </div>
+
+                <div class="ap-section-card">
+                    <div class="ap-card-head">
+                        <strong>Общая статистика сервера</strong>
+                        <span class="ap-lvl-tag">8+ ур.</span>
+                    </div>
+                    <div id="ap-srv-stats" class="ap-stats-grid"></div>
+                </div>
+
+                <div class="ap-section-card">
+                    <div class="ap-card-head">
+                        <strong>Баланс организаций и казны</strong>
+                        <span class="ap-lvl-tag">8+ ур.</span>
+                    </div>
+                    <div id="ap-banks-grid" class="ap-banks-grid"></div>
+                </div>
+
+                <div class="ap-section-card">
+                    <div class="ap-card-head">
+                        <strong>Управление сервером и массовые операции</strong>
+                        <span class="ap-lvl-tag">Опасная зона · 8+ ур.</span>
+                    </div>
+                    <div class="ap-dev-ops-grid">
+                        <button class="ap-act-btn cyan" data-ap-srv="dev_saveall">Сохранить все файлы/БД</button>
+                        <button class="ap-act-btn warn" data-ap-confirm="dev_restart" data-confirm-msg="Запустить рестарт сервера через 2 минуты?">Активировать рестарт (2 мин)</button>
+                        <button class="ap-act-btn danger" data-ap-confirm="dev_mass|0" data-confirm-msg="ПРОДАТЬ ВСЕ ДОМА на сервере и снять всех владельцев?">Продать все дома</button>
+                        <button class="ap-act-btn warn" data-ap-confirm="dev_mass|1" data-confirm-msg="Перераспределить все дома по классам согласно гос. цене?">Распределить дома по классам</button>
+                        <button class="ap-act-btn warn" data-ap-confirm="dev_mass|2" data-confirm-msg="Перераспределить интерьеры всех домов по их классам?">Распределить дома по интерьерам</button>
+                        <button class="ap-act-btn danger" data-ap-confirm="dev_mass|3" data-confirm-msg="ПРОДАТЬ ВСЕ БИЗНЕСЫ на сервере?">Продать все бизнесы</button>
+                        <button class="ap-act-btn danger" data-ap-confirm="dev_mass|4" data-confirm-msg="ПРОДАТЬ ВСЕ ЗАПРАВКИ (АЗС) на сервере?">Продать все заправки</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AP TAB 7: DONATE PRICES (8+ ONLY) -->
+            <div id="ap-view-prices" class="ap-dev-view hidden">
                 <div class="ap-dev-bar">
                     <div>
                         <strong>Управление ценами доната</strong>
@@ -746,6 +890,6 @@
         <button id="pv-toast">Уведомление</button>
     </div>
 
-    <script src="app.js?v=8"></script>
+    <script src="app.js?v=9"></script>
 </body>
 </html>

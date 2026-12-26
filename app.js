@@ -695,6 +695,9 @@
         window.cef.on("auth:show", (mode, nick, errMsg) => showAuthOverlay(mode, nick, errMsg));
         window.cef.on("auth:hide", () => hideAuthOverlay());
         window.cef.on("apanel:open", (alvl, aname, playersPipe) => openApanelOverlay(alvl, aname, playersPipe));
+        window.cef.on("apanel:state", (radioOn, elecOn, candsPipe, richPipe, banksPipe, statsPipe) => {
+            updateApanelState(radioOn, elecOn, candsPipe, richPipe, banksPipe, statsPipe);
+        });
         window.cef.on("apanel:logs", (logsPipe) => renderApanelLogs(logsPipe));
         window.cef.on("apanel:close", () => closeApanelOverlay(false));
         window.cef.on("donate:prices", (pricesPipe) => applyDonatePrices(pricesPipe));
@@ -747,6 +750,107 @@
     let authSex = 1;
     let apPlayers = [];
     let apSelectedId = -1;
+    let apAdminLvl = 0;
+    let apActiveTab = "players";
+    let apCmdFilterLvl = 0;
+    let apPendingConfirmAct = "";
+
+    const ADMIN_COMMANDS_REF = [
+        // Level 1
+        { lvl: 1, cmd: "/a [текст]", desc: "Админ-чат" },
+        { lvl: 1, cmd: "/alogin", desc: "Авторизация администратора" },
+        { lvl: 1, cmd: "/apanel", desc: "Админ-панель" },
+        { lvl: 1, cmd: "/admins", desc: "Администрация онлайн" },
+        { lvl: 1, cmd: "/pm [ID] [текст]", desc: "Ответ игроку" },
+        { lvl: 1, cmd: "/mute [ID] [мин] [причина]", desc: "Бан чата" },
+        { lvl: 1, cmd: "/jail [ID] [мин] [причина]", desc: "Посадить в тюрьму" },
+        { lvl: 1, cmd: "/hp", desc: "Восстановить здоровье" },
+        { lvl: 1, cmd: "/fstyle", desc: "Сменить стиль боя" },
+        { lvl: 1, cmd: "/togphone", desc: "Вкл/выкл телефон" },
+        { lvl: 1, cmd: "/richmans", desc: "Список мажоров онлайн" },
+        // Level 2
+        { lvl: 2, cmd: "/recon (/re) [ID] / /reoff", desc: "Слежка за игроком" },
+        { lvl: 2, cmd: "/goto [ID]", desc: "Телепорт к игроку" },
+        { lvl: 2, cmd: "/gm [ID]", desc: "Проверка на GM" },
+        { lvl: 2, cmd: "/slap [ID]", desc: "Пнуть игрока" },
+        { lvl: 2, cmd: "/freeze / /unfreeze [ID]", desc: "Заморозка/разморозка" },
+        { lvl: 2, cmd: "/prison [ID] [мин]", desc: "Посадить в присон" },
+        { lvl: 2, cmd: "/warn [ID] [причина]", desc: "Выдать предупреждение" },
+        { lvl: 2, cmd: "/getstats [ID]", desc: "Статистика игрока" },
+        { lvl: 2, cmd: "/getip / /pgetip [ID]", desc: "IP и подсеть" },
+        { lvl: 2, cmd: "/skin [ID]", desc: "Сменить свой скин" },
+        { lvl: 2, cmd: "/clearchat", desc: "Очистить чат всем" },
+        { lvl: 2, cmd: "/agiverep [ID]", desc: "Выговор лидеру" },
+        // Level 3
+        { lvl: 3, cmd: "/kick [ID] [причина]", desc: "Кикнуть игрока" },
+        { lvl: 3, cmd: "/ban [ID] [причина]", desc: "Заблокировать игрока" },
+        { lvl: 3, cmd: "/gethere [ID]", desc: "Телепортировать к себе" },
+        { lvl: 3, cmd: "/tp / /mark / /gotomark", desc: "Телепорты и метка" },
+        { lvl: 3, cmd: "/sp [ID]", desc: "Телепорт на спавн" },
+        { lvl: 3, cmd: "/ram", desc: "Войти в закрытый дом/бизнес" },
+        { lvl: 3, cmd: "/weapons [ID]", desc: "Проверить оружие игрока" },
+        { lvl: 3, cmd: "/setname [ID]", desc: "Одобрить смену ника" },
+        { lvl: 3, cmd: "/forceskin [ID]", desc: "Отправить на смену скина" },
+        { lvl: 3, cmd: "/weather [ID]", desc: "Сменить погоду" },
+        { lvl: 3, cmd: "/edcand", desc: "Редактор кандидатов на выборах" },
+        { lvl: 3, cmd: "/ooc [текст]", desc: "Общий OOC чат" },
+        // Level 4
+        { lvl: 4, cmd: "/uval [ID]", desc: "Уволить из организации" },
+        { lvl: 4, cmd: "/noooc", desc: "Вкл/выкл OOC чат" },
+        { lvl: 4, cmd: "/banip [IP]", desc: "Заблокировать IP" },
+        { lvl: 4, cmd: "/GetBan_Playerip [IP]", desc: "Проверить бан IP" },
+        { lvl: 4, cmd: "/agetip [ник]", desc: "IP оффлайн-игрока" },
+        { lvl: 4, cmd: "/getoffstats [ник]", desc: "Статистика оффлайн-игрока" },
+        { lvl: 4, cmd: "/spveh [радиус]", desc: "Респавн транспорта" },
+        // Level 5
+        { lvl: 5, cmd: "/veh [модель] [ц1] [ц2]", desc: "Создать транспорт" },
+        { lvl: 5, cmd: "/cveh [15000..15005]", desc: "Создать реал-авто (FLA)" },
+        { lvl: 5, cmd: "/delcar", desc: "Удалить созданный транспорт" },
+        { lvl: 5, cmd: "/mkl [ID] [1-22]", desc: "Назначить лидером" },
+        { lvl: 5, cmd: "/givegun [ID] [оруж] [патр]", desc: "Выдать оружие" },
+        { lvl: 5, cmd: "/sethp [ID] [HP]", desc: "Установить HP" },
+        { lvl: 5, cmd: "/setmodel [ID] [скин]", desc: "Временный скин" },
+        { lvl: 5, cmd: "/offban [ник] [причина]", desc: "Оффлайн бан" },
+        { lvl: 5, cmd: "/unban [ник] / /unbanip [IP]", desc: "Разбан игрока / IP" },
+        { lvl: 5, cmd: "/GetBan_Player [ник]", desc: "Инфо о бане" },
+        { lvl: 5, cmd: "/amembers [фракция]", desc: "Состав фракции" },
+        { lvl: 5, cmd: "/apaint / /arace", desc: "Запуск пейнтбола / гонок" },
+        // Level 6
+        { lvl: 6, cmd: "/sban / /skick [ID]", desc: "Тихий бан / тихий кик" },
+        { lvl: 6, cmd: "/unwarn [ID]", desc: "Снять предупреждение" },
+        { lvl: 6, cmd: "/house [ID]", desc: "Телепорт к дому" },
+        { lvl: 6, cmd: "/setmats [фракция] [кол-во]", desc: "Материалы склада" },
+        { lvl: 6, cmd: "/fixveh [радиус]", desc: "Починить авто рядом" },
+        { lvl: 6, cmd: "/aad [текст]", desc: "Объявление от админа" },
+        { lvl: 6, cmd: "/saveall", desc: "Сохранить все данные в БД" },
+        { lvl: 6, cmd: "/gmx", desc: "Рестарт сервера" },
+        // Level 7
+        { lvl: 7, cmd: "/makeleaders", desc: "Панель назначения лидера" },
+        { lvl: 7, cmd: "/apref", desc: "Панель префиксов админов" },
+        { lvl: 7, cmd: "/biz / /sbiz / /avtom [ID]", desc: "ТП к бизнесу / АЗС / СТО" },
+        { lvl: 7, cmd: "/setskin [ID] [скин]", desc: "Выдать скин с сохранением" },
+        { lvl: 7, cmd: "/setskill [ID] [оруж] [ур]", desc: "Скиллы оружия" },
+        { lvl: 7, cmd: "/setgz [банда]", desc: "Сменить владельца гангзоны" },
+        { lvl: 7, cmd: "/settime [час]", desc: "Время суток на сервере" },
+        { lvl: 7, cmd: "/cnn / /cnnn [текст]", desc: "Текст на экран всем" },
+        { lvl: 7, cmd: "/alock / /nofuel / /getint", desc: "Замок / бензин / интерьер" },
+        // Level 8
+        { lvl: 8, cmd: "/setmoney / /money [ID] [сумма]", desc: "Установить / выдать деньги" },
+        { lvl: 8, cmd: "/giverub [ID] [сумма]", desc: "Выдать донат-рубли" },
+        { lvl: 8, cmd: "/setprice [ключ] [цена]", desc: "Изменить цену в донате" },
+        { lvl: 8, cmd: "/cefurl / /cefdev / /cefgta", desc: "Управление CEF-интерфейсом" },
+        { lvl: 8, cmd: "/payday", desc: "Принудительный PayDay" },
+        { lvl: 8, cmd: "/setstat / /editchar / /deleteaccount", desc: "Редактирование и удаление аккаунтов" },
+        { lvl: 8, cmd: "/serverstat", desc: "Общая статистика сервера" },
+        { lvl: 8, cmd: "/redit / /sethome / /setbiz / /setsbiz", desc: "Редактор домов, бизнесов и АЗС" },
+        { lvl: 8, cmd: "/asellhouse / /asellbiz / /asellsbiz", desc: "Слёт имущества" },
+        { lvl: 8, cmd: "/soe / /cmd", desc: "Редактор объектов / консоль" },
+        // Level 9
+        { lvl: 9, cmd: "/scmd / /unscmd [ID] [/ком]", desc: "Выдача / изъятие прав на команды" },
+        { lvl: 9, cmd: "/makeadmins [ID] [0-9]", desc: "Назначить / снять админа" },
+        // Level 10
+        { lvl: 10, cmd: "/makeadmins [ID] [0-10]", desc: "Полный доступ владельца ко всем уровням 1–10" }
+    ];
 
     const CASE_POOLS = {
         1: [
@@ -971,13 +1075,25 @@
         $("auth-overlay").classList.add("hidden");
     }
 
+    function applyApanelAccess(lvlNum) {
+        apAdminLvl = lvlNum;
+        document.querySelectorAll("#apanel-overlay [data-min-lvl]").forEach((el) => {
+            const req = Number(el.dataset.minLvl) || 1;
+            el.classList.toggle("hidden", lvlNum < req);
+        });
+        const curBtn = document.querySelector(`.ap-tab-btn[data-ap-tab="${apActiveTab}"]`);
+        if (curBtn && curBtn.classList.contains("hidden")) {
+            switchApanelTab("players");
+        }
+        renderApanelCmdLevelPills();
+        renderApanelCommands();
+    }
+
     function openApanelOverlay(alvl, aname, playersPipe) {
         const lvlNum = Number(alvl) || 0;
         $("ap-admin-info").textContent = `${aname} • Админ ${lvlNum} ур.`;
-        const devTab = $("ap-tab-dev");
-        devTab.classList.toggle("hidden", lvlNum < 8);
+        applyApanelAccess(lvlNum);
         if (lvlNum >= 8) renderDevPricesGrid();
-        else if (!$("ap-view-dev").classList.contains("hidden")) switchApanelTab("players");
         apPlayers = String(playersPipe || "").split("|").filter(Boolean).map((row) => {
             const [id, name, lvl, ping, hp, cash, rub, veh] = row.split("~");
             return { id: Number(id), name, lvl: Number(lvl), ping: Number(ping), hp: Number(hp), cash: Number(cash), rub: Number(rub), veh: Number(veh) };
@@ -986,7 +1102,135 @@
             apSelectedId = apPlayers[0].id;
         }
         renderApanelPlayers();
+        hideApanelConfirm();
         $("apanel-overlay").classList.remove("hidden");
+    }
+
+    function updateApanelState(radioOn, elecOn, candsPipe, richPipe, banksPipe, statsPipe) {
+        const rOn = Boolean(Number(radioOn));
+        const rPill = $("ap-radio-pill");
+        rPill.textContent = rOn ? "ВКЛ" : "ВЫКЛ";
+        rPill.classList.toggle("on", rOn);
+        rPill.classList.toggle("off", !rOn);
+
+        const eOn = Boolean(Number(elecOn));
+        const ePill = $("ap-elec-pill");
+        ePill.textContent = eOn ? "ИДУТ" : "НЕ АКТИВНЫ";
+        ePill.classList.toggle("on", eOn);
+        ePill.classList.toggle("off", !eOn);
+
+        const candsEl = $("ap-elec-cands");
+        candsEl.innerHTML = "";
+        String(candsPipe || "").split("|").filter(Boolean).forEach((row, idx) => {
+            const [cname, votes] = row.split("~");
+            const box = document.createElement("div");
+            box.className = "ap-cand-box";
+            box.innerHTML = `<strong>${idx + 1}. ${escHtml(cname || "—")}</strong><span>Голосов: ${fmtNum(votes || 0)}</span>`;
+            candsEl.appendChild(box);
+        });
+
+        const richEl = $("ap-rich-list");
+        richEl.innerHTML = "";
+        const richRows = String(richPipe || "").split("|").filter(Boolean);
+        $("ap-rich-count").textContent = `${richRows.length} игр.`;
+        if (richRows.length === 0) {
+            richEl.innerHTML = `<div class="g-empty">Игроков с капиталом от $1,000,000 сейчас нет в сети.</div>`;
+        } else {
+            richRows.forEach((row) => {
+                const [pid, pname, pcash, pbank, pdon] = row.split("~");
+                const div = document.createElement("div");
+                div.className = "ap-rich-row";
+                div.innerHTML = `<strong>${escHtml(pname)} [${escHtml(pid)}]</strong><span class="ap-rich-money">Нал: ${fmtMoney(pcash)}</span><span>Банк: ${fmtMoney(pbank)}</span><span class="ap-rich-rub">Донат: ${fmtNum(pdon)}</span>`;
+                richEl.appendChild(div);
+            });
+        }
+
+        if (apAdminLvl >= 8) {
+            const banksEl = $("ap-banks-grid");
+            banksEl.innerHTML = "";
+            String(banksPipe || "").split("|").filter(Boolean).forEach((row) => {
+                const [bname, bval] = row.split("~");
+                const tile = document.createElement("div");
+                tile.className = "ap-bank-tile";
+                tile.innerHTML = `<span>${escHtml(bname)}</span><strong>${fmtMoney(bval)}</strong>`;
+                banksEl.appendChild(tile);
+            });
+
+            const statsEl = $("ap-srv-stats");
+            statsEl.innerHTML = "";
+            const st = String(statsPipe || "").split("~");
+            if (st.length >= 13) {
+                const [bh, th, dn, dd, dc, db, da, bb, tb, bs, ts, onl, maxp] = st;
+                const tiles = [
+                    ["Онлайн", `${onl} / ${maxp}`],
+                    ["Продано домов", `${bh} / ${th}`],
+                    ["Продано бизнесов", `${bb} / ${tb}`],
+                    ["Продано АЗС", `${bs} / ${ts}`],
+                    ["Дома N / D", `N: ${dn} · D: ${dd}`],
+                    ["Дома C / B", `C: ${dc} · B: ${db}`],
+                    ["Дома класса A", `A: ${da}`],
+                    ["Свободно домов", String(Math.max(0, Number(th) - Number(bh)))]
+                ];
+                tiles.forEach(([lbl, val]) => {
+                    const t = document.createElement("div");
+                    t.className = "ap-stat-tile";
+                    t.innerHTML = `<span>${escHtml(lbl)}</span><strong>${escHtml(val)}</strong>`;
+                    statsEl.appendChild(t);
+                });
+            }
+        }
+    }
+
+    function renderApanelCmdLevelPills() {
+        const box = $("ap-cmds-lvls");
+        box.innerHTML = "";
+        const maxL = Math.min(10, Math.max(1, apAdminLvl));
+        if (apCmdFilterLvl > maxL) apCmdFilterLvl = 0;
+        const allBtn = document.createElement("button");
+        allBtn.className = "ap-log-flt" + (apCmdFilterLvl === 0 ? " active" : "");
+        allBtn.textContent = `Все (1–${maxL})`;
+        allBtn.addEventListener("click", () => { apCmdFilterLvl = 0; renderApanelCmdLevelPills(); renderApanelCommands(); });
+        box.appendChild(allBtn);
+        for (let l = 1; l <= maxL; l++) {
+            const b = document.createElement("button");
+            b.className = "ap-log-flt" + (apCmdFilterLvl === l ? " active" : "");
+            b.textContent = `Ур. ${l}`;
+            b.addEventListener("click", () => { apCmdFilterLvl = l; renderApanelCmdLevelPills(); renderApanelCommands(); });
+            box.appendChild(b);
+        }
+    }
+
+    function renderApanelCommands() {
+        const list = $("ap-cmds-list");
+        list.innerHTML = "";
+        const q = ($("ap-cmds-search").value || "").trim().toLowerCase();
+        const maxL = Math.min(10, Math.max(1, apAdminLvl));
+        const items = ADMIN_COMMANDS_REF.filter((c) => {
+            if (c.lvl > maxL) return false;
+            if (apCmdFilterLvl > 0 && c.lvl !== apCmdFilterLvl) return false;
+            if (q && !c.cmd.toLowerCase().includes(q) && !c.desc.toLowerCase().includes(q)) return false;
+            return true;
+        });
+        if (items.length === 0) {
+            list.innerHTML = `<div class="g-empty">Команды по запросу не найдены.</div>`;
+            return;
+        }
+        items.forEach((c) => {
+            const div = document.createElement("div");
+            div.className = "ap-cmd-row";
+            div.innerHTML = `<span class="ap-cmd-lvl">Ур. ${c.lvl}</span><code>${escHtml(c.cmd)}</code><span>${escHtml(c.desc)}</span>`;
+            list.appendChild(div);
+        });
+    }
+
+    function showApanelConfirm(act, msg) {
+        apPendingConfirmAct = act;
+        $("ap-confirm-text").textContent = msg;
+        $("ap-confirm-bar").classList.remove("hidden");
+    }
+    function hideApanelConfirm() {
+        apPendingConfirmAct = "";
+        $("ap-confirm-bar").classList.add("hidden");
     }
 
     function renderApanelPlayers() {
@@ -1020,7 +1264,7 @@
         }
         rows.forEach((r) => {
             const [lid, cat, actor, target, action, dt] = r.split("~");
-            const safeCat = ["donate", "punish", "promo", "cars"].includes(cat) ? cat : "info";
+            const safeCat = ["donate", "punish", "promo", "cars", "server"].includes(cat) ? cat : "info";
             const div = document.createElement("div");
             div.className = "ap-log-row";
             div.innerHTML = `<span>${escHtml(dt)}</span><span class="ap-log-cat ${safeCat}">${escHtml(cat)}</span><strong>${escHtml(actor)} → ${escHtml(target)}</strong><span>${escHtml(action)}</span>`;
@@ -1113,19 +1357,58 @@
     $("ap-search").addEventListener("input", renderApanelPlayers);
 
     function switchApanelTab(which) {
-        $("ap-tab-players").classList.toggle("active", which === "players");
-        $("ap-tab-logs").classList.toggle("active", which === "logs");
-        $("ap-tab-dev").classList.toggle("active", which === "dev");
-        $("ap-view-players").classList.toggle("hidden", which !== "players");
-        $("ap-view-logs").classList.toggle("hidden", which !== "logs");
-        $("ap-view-dev").classList.toggle("hidden", which !== "dev");
+        const views = ["players", "events", "offline", "cmds", "logs", "dev", "prices"];
+        const btn = $("ap-tab-" + which);
+        if (btn && btn.classList.contains("hidden")) which = "players";
+        apActiveTab = which;
+        views.forEach((v) => {
+            const t = $("ap-tab-" + v);
+            const p = $("ap-view-" + v);
+            if (t) t.classList.toggle("active", v === which);
+            if (p) p.classList.toggle("hidden", v !== which);
+        });
+        hideApanelConfirm();
         if (which === "logs") emitToServer("cef:admin_logs", "all");
-        if (which === "dev") renderDevPricesGrid();
+        if (which === "prices") renderDevPricesGrid();
+        if (which === "cmds") renderApanelCommands();
+        if (which === "events" || which === "dev") emitToServer("cef:admin_action", "sync_state|0");
     }
 
-    $("ap-tab-players").addEventListener("click", () => switchApanelTab("players"));
-    $("ap-tab-logs").addEventListener("click", () => switchApanelTab("logs"));
-    $("ap-tab-dev").addEventListener("click", () => switchApanelTab("dev"));
+    document.querySelectorAll(".ap-tab-btn[data-ap-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => switchApanelTab(btn.dataset.apTab));
+    });
+    $("ap-cmds-search").addEventListener("input", renderApanelCommands);
+
+    document.querySelectorAll("[data-ap-srv]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            emitToServer("cef:admin_action", `${btn.dataset.apSrv}|0`);
+        });
+    });
+    document.querySelectorAll("[data-ap-confirm]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            showApanelConfirm(btn.dataset.apConfirm, btn.dataset.confirmMsg || "Подтвердить действие?");
+        });
+    });
+    $("ap-confirm-cancel").addEventListener("click", hideApanelConfirm);
+    $("ap-confirm-yes").addEventListener("click", () => {
+        if (!apPendingConfirmAct) return;
+        const act = apPendingConfirmAct;
+        hideApanelConfirm();
+        emitToServer("cef:admin_action", act.includes("|") ? act : `${act}|0`);
+    });
+
+    $("ap-btn-off-prison").addEventListener("click", () => {
+        const nick = ($("ap-off-prison-nick").value || "").trim().replace(/\|/g, "");
+        if (nick.length < 3) { pushToast("warning", "Оффлайн присон", "Введите точный ник игрока."); return; }
+        emitToServer("cef:admin_action", `off_prison|${nick}`);
+        $("ap-off-prison-nick").value = "";
+    });
+    $("ap-btn-off-unlead").addEventListener("click", () => {
+        const nick = ($("ap-off-unlead-nick").value || "").trim().replace(/\|/g, "");
+        if (nick.length < 3) { pushToast("warning", "Снять с лидерки", "Введите точный ник игрока."); return; }
+        emitToServer("cef:admin_action", `off_unlead|${nick}`);
+        $("ap-off-unlead-nick").value = "";
+    });
 
     $("btn-dev-save-prices").addEventListener("click", () => {
         const parts = [];
