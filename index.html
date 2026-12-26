@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SixSeven RolePlay — CEF UI</title>
-    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
@@ -413,6 +413,22 @@
                             <button id="d-btn-antihunger" class="donate-buy-btn" data-donate-buy="antihunger">50 ₽</button>
                         </div>
 
+                        <div id="d-card-alllic" class="donate-item">
+                            <div class="donate-item-head">
+                                <span class="donate-ic green">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                        <path d="M7 9h10M7 13h6"></path>
+                                    </svg>
+                                </span>
+                                <div class="donate-item-info">
+                                    <strong>Все лицензии</strong>
+                                    <span>Права, полёты, водный, оружие, бизнес</span>
+                                </div>
+                            </div>
+                            <button id="d-btn-alllic" class="donate-buy-btn" data-donate-buy="all_licenses">50 ₽</button>
+                        </div>
+
                         <div class="donate-item donate-item-nick">
                             <div class="donate-item-head">
                                 <span class="donate-ic cyan">
@@ -579,15 +595,15 @@
         <div class="v2-modal v2-modal-lg">
             <div class="v2-head">
                 <div>
-                    <h2>Автосалон и Гараж</h2>
-                    <span class="v2-sub">Наличные: <strong id="g-cash">$0</strong> &middot; Донат: <strong id="g-rub">0 ₽</strong></span>
+                    <h2>Автосалон и Гараж дома</h2>
+                    <span class="v2-sub">Наличные: <strong id="g-cash">$0</strong> &middot; Донат: <strong id="g-rub">0 ₽</strong> &middot; Доставка в гараж дома</span>
                 </div>
                 <button id="btn-garage-close" class="btn-icon-close">&times;</button>
             </div>
             <div class="v2-body">
-                <h4 class="v2-sec">Автосалон</h4>
+                <h4 class="v2-sec">Автосалон (доставка в гараж дома)</h4>
                 <div id="garage-catalog" class="garage-grid"></div>
-                <h4 class="v2-sec" style="margin-top:16px;">Мой гараж</h4>
+                <h4 class="v2-sec" style="margin-top:16px;">Коллекция гаража дома</h4>
                 <div id="garage-owned" class="garage-owned-list"></div>
             </div>
         </div>
@@ -730,6 +746,6 @@
         <button id="pv-toast">Уведомление</button>
     </div>
 
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
 </body>
 </html>

@@ -389,21 +389,26 @@
         if (typeof hideGtaOn !== "undefined") {
             setToggleBtn("tog-gtahud", hideGtaOn);
         }
+        lastAllLicenses = Boolean(Number(drive) && Number(fly) && Number(boat) && Number(gun) && Number(biz));
+        updateAllLicensesCard();
     }
 
     let lastDonateState = { rub: 0, schet: 0, vip: 0, antiBh: 0, warns: 0, law: 0, inOrg: 0, gunFull: 0, fightFull: 0 };
     let lastAntiHunger = false;
+    let lastAllLicenses = false;
     const livePrices = {
         antibhop: 30, antihunger: 50, gun_skills: 50, fight_skills: 50,
         respect: 50, law: 50, unwarn: 100, leave_org: 20, nickchange: 100,
         vip_1: 150, vip_2: 350, vip_3: 700,
         case_starter: 25, case_premium: 75, case_auto: 150,
         exchange_rate: 2000, car_15000_rub: 250, car_15001_rub: 450,
-        car_15002_rub: 400, car_15003_rub: 480, car_15004_rub: 360, car_15005_rub: 180
+        car_15002_rub: 400, car_15003_rub: 480, car_15004_rub: 360, car_15005_rub: 180,
+        all_licenses: 50
     };
     const DEV_PRICE_META = [
         { key: "antibhop", label: "Анти-БХОП (навсегда)", unit: "₽" },
         { key: "antihunger", label: "Анти-Голод (навсегда)", unit: "₽" },
+        { key: "all_licenses", label: "Все лицензии (пакет)", unit: "₽" },
         { key: "gun_skills", label: "Скиллы оружия 100%", unit: "₽" },
         { key: "fight_skills", label: "Стили боя 100%", unit: "₽" },
         { key: "respect", label: "+10 респектов", unit: "₽" },
@@ -425,6 +430,16 @@
         { key: "car_15004_rub", label: "Mercedes E63 S", unit: "₽" },
         { key: "car_15005_rub", label: "Mitsubishi Pajero", unit: "₽" }
     ];
+
+    function updateAllLicensesCard() {
+        const card = $("d-card-alllic");
+        const btn = $("d-btn-alllic");
+        if (!card || !btn) return;
+        card.classList.toggle("owned", lastAllLicenses);
+        btn.disabled = lastAllLicenses;
+        btn.classList.toggle("is-owned", lastAllLicenses);
+        btn.textContent = lastAllLicenses ? "КУПЛЕНО" : `${fmtNum(livePrices.all_licenses)} ₽`;
+    }
 
     function updateMenuDonate(rub, totalSchet, vipLevel, hasAntiBh, warns, law, inOrg, gunFull, fightFull) {
         lastDonateState = { rub, schet: totalSchet, vip: vipLevel, antiBh: hasAntiBh, warns, law, inOrg, gunFull, fightFull };
@@ -514,6 +529,7 @@
         $("d-btn-nickchange").textContent = `${fmtNum(livePrices.nickchange)} ₽`;
         const ahBtn = $("d-btn-antihunger");
         if (ahBtn) ahBtn.textContent = lastAntiHunger ? "КУПЛЕНО" : `${fmtNum(livePrices.antihunger)} ₽`;
+        updateAllLicensesCard();
     }
 
     function applyDonatePrices(pipe) {
@@ -881,22 +897,21 @@
         ownEl.innerHTML = "";
         const ownRows = String(ownPipe || "").split("|").filter(Boolean);
         if (ownRows.length === 0) {
-            ownEl.innerHTML = `<div class="g-empty">У вас пока нет личных кастом-авто. Купите выше или выиграйте в Авто-кейсе!</div>`;
+            ownEl.innerHTML = `<div class="g-empty">В гараже дома пока нет купленных авто. Приобретите выше (требуется дом) или выиграйте в Авто-кейсе!</div>`;
         } else {
             ownRows.forEach((row) => {
-                const [dbId, mid, name, spawned, parked] = row.split("~");
-                const isSp = Number(spawned) === 1;
+                const [dbId, mid, name, isActive, inGarage] = row.split("~");
+                const isAct = Number(isActive) === 1;
                 const div = document.createElement("div");
                 div.className = "g-owned-row";
                 div.innerHTML = `
                     <div>
                         <strong>${escHtml(name)}</strong>
-                        <span>${isSp ? "На карте" : "В гараже"} · ${Number(parked) === 1 ? "Припарковано" : "Спавн рядом"}</span>
+                        <span>${isAct ? (Number(inGarage) === 1 ? "Стоит в гараже дома" : "На улице (активное авто дома)") : "В коллекции гаража дома"}</span>
                     </div>
                     <div class="g-owned-acts">
-                        <button class="primary" data-ga="spawn:${escHtml(dbId)}">${isSp ? "Доставить" : "Заспавнить"}</button>
+                        <button class="primary" data-ga="spawn:${escHtml(dbId)}">${isAct ? "Вернуть в гараж" : "Поставить в гараж"}</button>
                         <button data-ga="find:${escHtml(dbId)}">GPS</button>
-                        <button data-ga="park:${escHtml(dbId)}">Парковать</button>
                         <button class="danger" data-ga="sell:${escHtml(dbId)}">Продать</button>
                     </div>`;
                 ownEl.appendChild(div);
