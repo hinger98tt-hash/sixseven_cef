@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SixSeven RolePlay — CEF UI</title>
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
@@ -883,15 +883,302 @@
         </div>
     </div>
 
+    <!-- ==================== CHIP-TUNING & AIR SUSPENSION (/tuning) ==================== -->
+    <div id="tuning-overlay" class="overlay-wrap hidden">
+        <div class="tun-modal">
+            <div class="tun-head">
+                <div>
+                    <div class="tun-title">Тюнинг-ателье SixSeven</div>
+                    <div class="tun-sub">
+                        <span id="tun-veh-name">Автомобиль</span>
+                        <span class="tun-dot">·</span>
+                        <span id="tun-speed-info">Макс: 240 км/ч</span>
+                        <span id="tun-save-badge" class="tun-save-tag">Сохраняется в БД</span>
+                    </div>
+                </div>
+                <div class="tun-head-right">
+                    <div class="tun-bal-pill">
+                        <span id="tun-cash">$0</span>
+                        <span class="tun-dot">·</span>
+                        <span id="tun-rub" class="tun-rub">0 ₽</span>
+                    </div>
+                    <button id="btn-tuning-close" class="icon-close">✕</button>
+                </div>
+            </div>
+
+            <div class="tun-body">
+                <!-- Left: Stage 1 / 2 / 3 ECU Chips -->
+                <div class="tun-col">
+                    <div class="tun-sec-head">
+                        <strong>Прошивка ЭБУ (Чип-тюнинг)</strong>
+                        <button id="tun-stage-reset" class="tun-mini-btn">Сбросить в Сток</button>
+                    </div>
+
+                    <div id="tun-stage-1" class="tun-stage-card">
+                        <div class="tun-stage-top">
+                            <strong>Stage 1 · Street</strong>
+                            <span class="tun-stage-badge" id="tun-st1-badge">+10 км/ч · +7% разгон</span>
+                        </div>
+                        <p class="tun-desc">Оптимизация смеси и тормозов (+6%) без потери ресурса.</p>
+                        <div class="tun-btn-row">
+                            <button class="tun-buy-btn" data-tun="stage|1|cash">$350 000</button>
+                            <button class="tun-buy-btn gold" data-tun="stage|1|rub">40 ₽</button>
+                        </div>
+                    </div>
+
+                    <div id="tun-stage-2" class="tun-stage-card">
+                        <div class="tun-stage-top">
+                            <strong>Stage 2 · Sport+</strong>
+                            <span class="tun-stage-badge" id="tun-st2-badge">+22 км/ч · +14% разгон</span>
+                        </div>
+                        <p class="tun-desc">Повышенный наддув, усиленные тормоза (+12%) и зацеп (+2%).</p>
+                        <div class="tun-btn-row">
+                            <button class="tun-buy-btn" data-tun="stage|2|cash">$850 000</button>
+                            <button class="tun-buy-btn gold" data-tun="stage|2|rub">90 ₽</button>
+                        </div>
+                    </div>
+
+                    <div id="tun-stage-3" class="tun-stage-card">
+                        <div class="tun-stage-top">
+                            <strong>Stage 3 · Motorsport</strong>
+                            <span class="tun-stage-badge" id="tun-st3-badge">+35 км/ч · +22% разгон</span>
+                        </div>
+                        <p class="tun-desc">Максимальная отдача трековой прошивки, керамика (+18%) и зацеп (+4%).</p>
+                        <div class="tun-btn-row">
+                            <button class="tun-buy-btn" data-tun="stage|3|cash">$1 800 000</button>
+                            <button class="tun-buy-btn gold" data-tun="stage|3|rub">180 ₽</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Drift-Chip, Air Suspension, Paint -->
+                <div class="tun-col">
+                    <div class="tun-module-card">
+                        <div class="tun-stage-top">
+                            <strong>Дрифт-чип (RWD + 46°)</strong>
+                            <span id="tun-drift-status" class="tun-state-pill">Не установлен</span>
+                        </div>
+                        <p class="tun-desc">Переключает любой автомобиль в управляемый занос и обратно в Грип командой /drift.</p>
+                        <div id="tun-drift-buy" class="tun-btn-row">
+                            <button class="tun-buy-btn" data-tun="drift_buy|cash">$600 000</button>
+                            <button class="tun-buy-btn gold" data-tun="drift_buy|rub">70 ₽</button>
+                        </div>
+                        <div id="tun-drift-ctrl" class="tun-btn-row hidden">
+                            <button id="btn-tun-drift-toggle" class="tun-act-btn cyan" data-tun="drift_toggle">Переключить Дрифт / Грип</button>
+                        </div>
+                    </div>
+
+                    <div class="tun-module-card">
+                        <div class="tun-stage-top">
+                            <strong>Пневмоподвеска (/pnevmo)</strong>
+                            <span id="tun-air-status" class="tun-state-pill">Не установлена</span>
+                        </div>
+                        <p class="tun-desc">Мгновенная регулировка клиренса в реальном времени: заниженный стенс или оффроуд.</p>
+                        <div id="tun-air-buy" class="tun-btn-row">
+                            <button class="tun-buy-btn" data-tun="air_buy|cash">$450 000</button>
+                            <button class="tun-buy-btn gold" data-tun="air_buy|rub">55 ₽</button>
+                        </div>
+                        <div id="tun-air-ctrl" class="tun-air-row hidden">
+                            <button id="btn-air-1" class="tun-air-btn" data-tun="air_set|1">Спорт (-)</button>
+                            <button id="btn-air-0" class="tun-air-btn" data-tun="air_set|0">Сток</button>
+                            <button id="btn-air-2" class="tun-air-btn" data-tun="air_set|2">Оффроуд (+)</button>
+                        </div>
+                    </div>
+
+                    <div class="tun-module-card">
+                        <div class="tun-stage-top">
+                            <strong>Покраска кузова</strong>
+                            <span class="tun-state-pill">$25 000</span>
+                        </div>
+                        <div id="tun-paint-grid" class="tun-paint-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIXSEVEN OS SMARTPHONE (/phone & KEY P) ==================== -->
+    <div id="phone-overlay" class="phone-dock hidden">
+        <div class="phone-shell">
+            <div class="phone-island"></div>
+            <div class="phone-status">
+                <span id="ph-time">12:00</span>
+                <span class="phone-carrier">SixSeven 5G</span>
+                <button id="btn-phone-close" class="phone-x" title="Закрыть (ESC / P)">✕</button>
+            </div>
+
+            <!-- Phone Nav Header (for sub-apps) -->
+            <div id="ph-subhead" class="ph-subhead hidden">
+                <button id="btn-ph-back" class="ph-back-btn">‹ Назад</button>
+                <strong id="ph-sub-title">Приложение</strong>
+                <button id="btn-ph-refresh" class="ph-back-btn">↻</button>
+            </div>
+
+            <!-- SCREEN 0: HOME -->
+            <div id="ph-view-home" class="ph-screen">
+                <div class="ph-hero-card">
+                    <div class="ph-user-row">
+                        <div>
+                            <div id="ph-user-name" class="ph-user-name">Player_Name</div>
+                            <div id="ph-user-num" class="ph-user-sub">ID 0 · тел. 000000</div>
+                        </div>
+                        <span class="ph-os-tag">OS 2.0</span>
+                    </div>
+                    <div class="ph-bal-row">
+                        <div class="ph-bal-box">
+                            <span>Наличные</span>
+                            <strong id="ph-cash">$0</strong>
+                        </div>
+                        <div class="ph-bal-box">
+                            <span>Банк</span>
+                            <strong id="ph-bank" class="ice">$0</strong>
+                        </div>
+                        <div class="ph-bal-box">
+                            <span>Донат</span>
+                            <strong id="ph-rub" class="gold">0 ₽</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ph-car-mini" data-ph-app="car">
+                    <div>
+                        <div class="ph-mini-lbl">Мой транспорт</div>
+                        <div id="ph-home-car" class="ph-mini-val">Нет авто</div>
+                    </div>
+                    <span id="ph-home-car-st" class="ph-mini-pill">Открыть ›</span>
+                </div>
+
+                <div class="ph-apps-grid">
+                    <button class="ph-app-tile" data-ph-app="bank">
+                        <span class="ph-app-ico bank">$</span>
+                        <strong>Банк</strong>
+                        <span>Переводы и дом</span>
+                    </button>
+                    <button class="ph-app-tile" data-ph-app="car">
+                        <span class="ph-app-ico car">GT</span>
+                        <strong>Моё авто</strong>
+                        <span>Гараж и чип</span>
+                    </button>
+                    <button class="ph-app-tile" data-ph-app="gps">
+                        <span class="ph-app-ico gps">◎</span>
+                        <strong>GPS</strong>
+                        <span>Маршруты</span>
+                    </button>
+                    <button class="ph-app-tile" data-ph-app="comms">
+                        <span class="ph-app-ico sms">✉</span>
+                        <strong>Связь</strong>
+                        <span>SMS и 911</span>
+                    </button>
+                </div>
+
+                <div class="ph-quick-row">
+                    <button class="ph-quick-btn" data-ph-car="cshop">Автосалон</button>
+                    <button class="ph-quick-btn" data-ph-car="tuning">Чип-тюнинг</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 1: BANK ONLINE -->
+            <div id="ph-view-bank" class="ph-screen hidden">
+                <div class="ph-card">
+                    <div class="ph-mini-lbl">Банковский счёт</div>
+                    <div id="ph-bank-big" class="ph-big-num">$0</div>
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-row">
+                        <strong id="ph-house-lbl">Дом: нет</strong>
+                        <span id="ph-house-tax" class="ph-mini-pill">$0</span>
+                    </div>
+                    <div class="ph-two-btns">
+                        <button id="btn-ph-pay10" class="ph-btn ice" data-ph-pay="10000">Дом +$10k</button>
+                        <button id="btn-ph-pay50" class="ph-btn" data-ph-pay="50000">Дом +$50k</button>
+                    </div>
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-mini-lbl">Перевод игроку (с банка)</div>
+                    <select id="ph-tr-pick" class="ph-input"></select>
+                    <div class="ph-two-btns">
+                        <input id="ph-tr-id" class="ph-input" type="number" placeholder="ID игрока" />
+                        <input id="ph-tr-amt" class="ph-input" type="number" placeholder="Сумма $" />
+                    </div>
+                    <button id="btn-ph-transfer" class="ph-btn primary">Отправить перевод</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: MY CAR -->
+            <div id="ph-view-car" class="ph-screen hidden">
+                <div class="ph-card">
+                    <div id="ph-car-name" class="ph-user-name">Нет авто</div>
+                    <div id="ph-car-meta" class="ph-user-sub">Статус · 0 км/ч</div>
+                    <div id="ph-car-tags" class="ph-tags-row"></div>
+                </div>
+
+                <div class="ph-list-btns">
+                    <button class="ph-list-btn" data-ph-gps="car"><span>◎</span> Найти авто на карте (GPS)</button>
+                    <button class="ph-list-btn" data-ph-car="fix"><span>↻</span> Вызвать эвакуатор (/fixcar)</button>
+                    <button class="ph-list-btn ice" data-ph-car="tuning"><span>⚡</span> Открыть Чип-тюнинг (/tuning)</button>
+                    <button class="ph-list-btn" data-ph-car="drift"><span>⇄</span> Переключить Дрифт-чип (/drift)</button>
+                    <button class="ph-list-btn" data-ph-car="pnevmo"><span>↕</span> Режим Пневмоподвески (/pnevmo)</button>
+                    <button class="ph-list-btn" data-ph-car="cshop"><span>★</span> Каталог реал-авто (/cshop)</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: GPS NAVIGATOR -->
+            <div id="ph-view-gps" class="ph-screen hidden">
+                <div class="ph-list-btns">
+                    <button class="ph-list-btn ice" data-ph-gps="home"><span>⌂</span> Мой дом</button>
+                    <button class="ph-list-btn" data-ph-gps="tuning"><span>⚡</span> Тюнинг-ателье LS</button>
+                    <button class="ph-list-btn" data-ph-gps="bank"><span>$</span> Центральный Банк LS</button>
+                    <button class="ph-list-btn" data-ph-gps="cityhall"><span>★</span> Мэрия Лос-Сантос</button>
+                    <button class="ph-list-btn" data-ph-gps="school"><span>◈</span> Автошкола Сан-Фиерро</button>
+                    <button class="ph-list-btn" data-ph-gps="azs"><span>⛽</span> Ближайшая АЗС (Idlewood)</button>
+                    <button class="ph-list-btn" data-ph-gps="hosp"><span>+</span> Больница LS</button>
+                    <button class="ph-list-btn" data-ph-gps="lspd"><span>✦</span> Полиция LSPD</button>
+                    <button class="ph-list-btn danger" data-ph-gps="clear"><span>✕</span> Сбросить маршрут</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: SMS & SERVICES -->
+            <div id="ph-view-comms" class="ph-screen hidden">
+                <div class="ph-svc-grid">
+                    <button class="ph-svc-btn blue" data-ph-svc="police">911 Полиция</button>
+                    <button class="ph-svc-btn red" data-ph-svc="medic">103 Скорая</button>
+                    <button class="ph-svc-btn gold" data-ph-svc="taxi">104 Такси</button>
+                    <button class="ph-svc-btn" data-ph-svc="mech">105 Механик</button>
+                </div>
+
+                <div class="ph-card ph-sms-box">
+                    <div class="ph-mini-lbl">Сообщения (SMS)</div>
+                    <div id="ph-sms-log" class="ph-sms-log">
+                        <div class="ph-sms-empty">Нет сообщений за сессию</div>
+                    </div>
+                    <div class="ph-sms-to">
+                        <select id="ph-sms-pick" class="ph-input"></select>
+                        <input id="ph-sms-id" class="ph-input ph-id-inp" type="number" placeholder="ID" />
+                    </div>
+                    <div class="ph-sms-send-row">
+                        <input id="ph-sms-text" class="ph-input" type="text" maxlength="100" placeholder="Текст SMS..." />
+                        <button id="btn-ph-sms" class="ph-btn primary">➤</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phone-homebar" id="btn-ph-homebar" title="Домой"></div>
+        </div>
+    </div>
+
     <!-- ==================== PREVIEW BAR (BROWSER ONLY) ==================== -->
     <div id="preview-bar" class="preview-bar hidden">
         <span>PREVIEW MODE</span>
         <button id="pv-menu">Открыть /mm</button>
+        <button id="pv-tuning">/tuning</button>
+        <button id="pv-phone">/phone</button>
         <button id="pv-speedo">Спидометр</button>
         <button id="pv-drive">Газ +</button>
         <button id="pv-toast">Уведомление</button>
     </div>
 
-    <script src="app.js?v=10"></script>
+    <script src="app.js?v=11"></script>
 </body>
 </html>

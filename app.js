@@ -710,6 +710,17 @@
         window.cef.on("apanel:logs", (logsPipe) => renderApanelLogs(logsPipe));
         window.cef.on("apanel:close", () => closeApanelOverlay(false));
         window.cef.on("donate:prices", (pricesPipe) => applyDonatePrices(pricesPipe));
+        window.cef.on("tuning:open", (vname, mid, baseMax, realMax, st, drChip, drOn, airS, airH, cash, rub, isPers) => {
+            openTuningOverlay(vname, mid, baseMax, realMax, st, drChip, drOn, airS, airH, cash, rub, isPers);
+        });
+        window.cef.on("tuning:close", () => closeTuningOverlay(false));
+        window.cef.on("phone:open", (nick, id, metaPipe, carName, carStatus, onPipe) => {
+            openPhoneOverlay(nick, id, metaPipe, carName, carStatus, onPipe);
+        });
+        window.cef.on("phone:close", () => closePhoneOverlay(false));
+        window.cef.on("phone:sms", (dir, otherNick, otherId, text) => {
+            appendPhoneSms(dir, otherNick, otherId, text);
+        });
 
         window.addEventListener("DOMContentLoaded", () => {
             emitToServer("cef:ui_ready");
@@ -739,6 +750,14 @@
         $("pv-menu").addEventListener("click", () => {
             if (menuOpen) closeMenu(false);
             else openMenu(0);
+        });
+        $("pv-tuning").addEventListener("click", () => {
+            if (!$("tuning-overlay").classList.contains("hidden")) closeTuningOverlay(false);
+            else openTuningOverlay("Nissan GT-R R35", 15003, 315, 337, 2, 1, 0, 1, 1, 4500000, 350, 1);
+        });
+        $("pv-phone").addEventListener("click", () => {
+            if (!$("phone-overlay").classList.contains("hidden")) closePhoneOverlay(false);
+            else openPhoneOverlay("Max_Cloony", 12, "77412|1254800|5400000|350|14|25|42|35000|337|211", "Nissan GT-R R35", "В гараже дома", "3~Ivan_Petrov~44120|7~Alex_Smith~88211");
         });
         $("pv-speedo").addEventListener("click", () => {
             pvSpeedoOn = !pvSpeedoOn;
@@ -1465,11 +1484,240 @@
         });
     });
 
+    // ==================== SYSTEM #11: CHIP-TUNING ATELIER (/tuning) ====================
+    const TUN_PAINTS = [
+        { c1: 1, c2: 1, hex: "#f1f5f9", name: "Белый жемчуг" },
+        { c1: 0, c2: 0, hex: "#111827", name: "Чёрный обсидиан" },
+        { c1: 13, c2: 13, hex: "#475569", name: "Графит" },
+        { c1: 79, c2: 79, hex: "#38bdf8", name: "Ледяной синий" },
+        { c1: 2, c2: 2, hex: "#1d4ed8", name: "Сапфир" },
+        { c1: 16, c2: 16, hex: "#10b981", name: "Изумруд" },
+        { c1: 3, c2: 3, hex: "#dc2626", name: "Кармин" },
+        { c1: 74, c2: 74, hex: "#7f1d1d", name: "Бордо" },
+        { c1: 6, c2: 6, hex: "#f59e0b", name: "Янтарь" },
+        { c1: 126, c2: 126, hex: "#a855f7", name: "Ультрафиолет" },
+        { c1: 86, c2: 86, hex: "#14b8a6", name: "Мята" },
+        { c1: 8, c2: 8, hex: "#94a3b8", name: "Титан серебро" },
+    ];
+
+    (function initPaintSwatches() {
+        const grid = $("tun-paint-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        TUN_PAINTS.forEach((p) => {
+            const b = document.createElement("button");
+            b.className = "tun-swatch";
+            b.style.background = p.hex;
+            b.title = p.name + " ($25 000)";
+            b.dataset.tun = `paint|${p.c1}|${p.c2}`;
+            grid.appendChild(b);
+        });
+    })();
+
+    function openTuningOverlay(vname, mid, baseMax, realMax, st, drChip, drOn, airS, airH, cash, rub, isPers) {
+        $("tun-veh-name").textContent = `${vname} (ID ${mid})`;
+        const bMax = Number(baseMax) || 0;
+        const rMax = Number(realMax) || bMax;
+        $("tun-speed-info").textContent = (rMax > bMax) ? `Макс: ${bMax} → ${rMax} км/ч` : `Макс: ${rMax} км/ч`;
+        const saveTag = $("tun-save-badge");
+        saveTag.textContent = Number(isPers) ? "Сохраняется в БД" : "Временное авто";
+        saveTag.classList.toggle("temp", !Number(isPers));
+        $("tun-cash").textContent = fmtMoney(cash);
+        $("tun-rub").textContent = fmtNum(rub) + " ₽";
+
+        const stage = Number(st) || 0;
+        [1, 2, 3].forEach((n) => {
+            const card = $("tun-stage-" + n);
+            const badge = $("tun-st" + n + "-badge");
+            if (card) card.classList.toggle("active", stage === n);
+            if (badge) {
+                if (stage === n) badge.textContent = "УСТАНОВЛЕН";
+                else badge.textContent = n === 1 ? "+10 км/ч · +7% разгон" : (n === 2 ? "+22 км/ч · +14% разгон" : "+35 км/ч · +22% разгон");
+            }
+        });
+
+        const hasDr = Number(drChip) === 1;
+        const onDr  = Number(drOn) === 1;
+        const drSt  = $("tun-drift-status");
+        drSt.textContent = !hasDr ? "Не установлен" : (onDr ? "ДРИФТ ВКЛ" : "ГРИП (выкл)");
+        drSt.className = "tun-state-pill" + (onDr ? " on" : (hasDr ? " ice" : ""));
+        $("tun-drift-buy").classList.toggle("hidden", hasDr);
+        $("tun-drift-ctrl").classList.toggle("hidden", !hasDr);
+
+        const hasAir = Number(airS) === 1;
+        const hAir   = Number(airH) || 0;
+        const airSt  = $("tun-air-status");
+        airSt.textContent = !hasAir ? "Не установлена" : (hAir === 1 ? "СПОРТ (-)" : (hAir === 2 ? "ОФФРОУД (+)" : "СТОК"));
+        airSt.className = "tun-state-pill" + (hasAir ? " ice" : "");
+        $("tun-air-buy").classList.toggle("hidden", hasAir);
+        $("tun-air-ctrl").classList.toggle("hidden", !hasAir);
+        [0, 1, 2].forEach((h) => {
+            const ab = $("btn-air-" + h);
+            if (ab) ab.classList.toggle("active", hasAir && hAir === h);
+        });
+
+        $("tuning-overlay").classList.remove("hidden");
+        setFocus(true);
+    }
+
+    function closeTuningOverlay(notifyServer) {
+        $("tuning-overlay").classList.add("hidden");
+        if (notifyServer) {
+            setFocus(false);
+            emitToServer("cef:tuning_action", "close");
+        }
+    }
+
+    $("btn-tuning-close").addEventListener("click", () => closeTuningOverlay(true));
+    $("tun-stage-reset").addEventListener("click", () => emitToServer("cef:tuning_action", "stage|0|cash"));
+    $("tuning-overlay").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tun]");
+        if (btn) emitToServer("cef:tuning_action", btn.dataset.tun);
+    });
+
+    // ==================== SYSTEM #12: SIXSEVEN OS SMARTPHONE (/phone) ====================
+    let phoneCurrentApp = "home";
+    const phoneSmsList = [];
+
+    function switchPhoneApp(appName) {
+        phoneCurrentApp = appName || "home";
+        const titles = { home: "Главная", bank: "Банк-онлайн", car: "Моё авто", gps: "GPS Навигатор", comms: "Связь и Службы" };
+        ["home", "bank", "car", "gps", "comms"].forEach((k) => {
+            const v = $("ph-view-" + k);
+            if (v) v.classList.toggle("hidden", k !== phoneCurrentApp);
+        });
+        $("ph-subhead").classList.toggle("hidden", phoneCurrentApp === "home");
+        $("ph-sub-title").textContent = titles[phoneCurrentApp] || "SixSeven OS";
+    }
+
+    function openPhoneOverlay(nick, id, metaPipe, carName, carStatus, onPipe) {
+        const m = String(metaPipe || "").split("|").map((x) => Number(x) || 0);
+        const pNum = m[0], cash = m[1], bank = m[2], rub = m[3];
+        const hh = m[4], mm = m[5], houseId = m[6], houseTax = m[7], carMax = m[8], tunPack = m[9];
+        const cStage = Math.floor(tunPack / 100);
+        const cDrift = Math.floor((tunPack % 100) / 10);
+        const cAir   = tunPack % 10;
+
+        $("ph-time").textContent = `${pad2(hh)}:${pad2(mm)}`;
+        $("ph-user-name").textContent = nick || "Player";
+        $("ph-user-num").textContent = `ID ${id} · тел. ${pNum || "—"}`;
+        $("ph-cash").textContent = fmtMoney(cash);
+        $("ph-bank").textContent = fmtMoney(bank);
+        $("ph-bank-big").textContent = fmtMoney(bank);
+        $("ph-rub").textContent = fmtNum(rub) + " ₽";
+
+        $("ph-house-lbl").textContent = (houseId >= 0) ? `Дом #${houseId}` : "Дом: отсутствует";
+        $("ph-house-tax").textContent = (houseId >= 0) ? `Налог: ${fmtMoney(houseTax)}` : "—";
+        $("btn-ph-pay10").disabled = (houseId < 0);
+        $("btn-ph-pay50").disabled = (houseId < 0);
+
+        $("ph-home-car").textContent = carName || "Нет авто";
+        $("ph-home-car-st").textContent = carStatus || "—";
+        $("ph-car-name").textContent = carName || "Нет авто";
+        $("ph-car-meta").textContent = `${carStatus || "—"} · ${carMax > 0 ? (carMax + " км/ч") : "—"}`;
+
+        const tags = $("ph-car-tags");
+        tags.innerHTML = "";
+        const tagItems = [];
+        if (cStage > 0) tagItems.push(`Stage ${cStage}`);
+        if (cDrift > 0) tagItems.push("Дрифт-чип");
+        if (cAir > 0)   tagItems.push("Пневма");
+        if (!tagItems.length) tagItems.push("Заводской сток");
+        tagItems.forEach((t) => {
+            const sp = document.createElement("span");
+            sp.className = "ph-tag";
+            sp.textContent = t;
+            tags.appendChild(sp);
+        });
+
+        // Populate online players dropdowns (bank transfer & SMS)
+        const opts = ['<option value="">— Выбрать игрока онлайн —</option>'];
+        if (onPipe) {
+            String(onPipe).split("|").forEach((row) => {
+                if (!row) return;
+                const p = row.split("~");
+                if (p.length >= 2) {
+                    opts.push(`<option value="${escHtml(p[0])}">[${escHtml(p[0])}] ${escHtml(p[1])}</option>`);
+                }
+            });
+        }
+        $("ph-tr-pick").innerHTML = opts.join("");
+        $("ph-sms-pick").innerHTML = opts.join("");
+
+        $("phone-overlay").classList.remove("hidden");
+        setFocus(true);
+    }
+
+    function appendPhoneSms(dir, otherNick, otherId, text) {
+        phoneSmsList.push({ dir, otherNick, otherId, text });
+        if (phoneSmsList.length > 30) phoneSmsList.shift();
+        const log = $("ph-sms-log");
+        if (!log) return;
+        log.innerHTML = "";
+        phoneSmsList.forEach((m) => {
+            const div = document.createElement("div");
+            div.className = "ph-sms-msg " + (m.dir === "out" ? "out" : "in");
+            const prefix = m.dir === "out" ? `Кому: ${m.otherNick}[${m.otherId}]` : `От: ${m.otherNick}[${m.otherId}]`;
+            div.innerHTML = `<small>${escHtml(prefix)}</small>${escHtml(m.text)}`;
+            log.appendChild(div);
+        });
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function closePhoneOverlay(notifyServer) {
+        $("phone-overlay").classList.add("hidden");
+        switchPhoneApp("home");
+        if (notifyServer) {
+            setFocus(false);
+            emitToServer("cef:phone_action", "close");
+        }
+    }
+
+    $("btn-phone-close").addEventListener("click", () => closePhoneOverlay(true));
+    $("btn-ph-back").addEventListener("click", () => switchPhoneApp("home"));
+    $("btn-ph-homebar").addEventListener("click", () => switchPhoneApp("home"));
+    $("btn-ph-refresh").addEventListener("click", () => emitToServer("cef:phone_action", "refresh"));
+    $("ph-tr-pick").addEventListener("change", () => { if ($("ph-tr-pick").value) $("ph-tr-id").value = $("ph-tr-pick").value; });
+    $("ph-sms-pick").addEventListener("change", () => { if ($("ph-sms-pick").value) $("ph-sms-id").value = $("ph-sms-pick").value; });
+
+    $("btn-ph-transfer").addEventListener("click", () => {
+        const tid = ($("ph-tr-id").value || "").trim();
+        const amt = ($("ph-tr-amt").value || "").trim();
+        if (!tid || !amt) { pushToast("warning", "Банк-онлайн", "Укажите ID получателя и сумму."); return; }
+        emitToServer("cef:phone_action", `transfer|${tid}|${amt}`);
+        $("ph-tr-amt").value = "";
+    });
+
+    function sendPhoneSms() {
+        const tid = ($("ph-sms-id").value || "").trim();
+        const txt = ($("ph-sms-text").value || "").trim().replace(/\|/g, " ");
+        if (!tid || !txt) { pushToast("warning", "SMS", "Укажите ID абонента и текст."); return; }
+        emitToServer("cef:phone_action", `sms|${tid}|${txt}`);
+        $("ph-sms-text").value = "";
+    }
+    $("btn-ph-sms").addEventListener("click", sendPhoneSms);
+    $("ph-sms-text").addEventListener("keydown", (e) => { if (e.key === "Enter") sendPhoneSms(); });
+
+    $("phone-overlay").addEventListener("click", (e) => {
+        const appBtn = e.target.closest("[data-ph-app]");
+        if (appBtn) { switchPhoneApp(appBtn.dataset.phApp); return; }
+        const payBtn = e.target.closest("[data-ph-pay]");
+        if (payBtn && !payBtn.disabled) { emitToServer("cef:phone_action", "pay_house|" + payBtn.dataset.phPay); return; }
+        const gpsBtn = e.target.closest("[data-ph-gps]");
+        if (gpsBtn) { emitToServer("cef:phone_action", "gps|" + gpsBtn.dataset.phGps); return; }
+        const carBtn = e.target.closest("[data-ph-car]");
+        if (carBtn) { emitToServer("cef:phone_action", "car|" + carBtn.dataset.phCar); return; }
+        const svcBtn = e.target.closest("[data-ph-svc]");
+        if (svcBtn) { emitToServer("cef:phone_action", "service|" + svcBtn.dataset.phSvc); return; }
+    });
+
     window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             if (!$("garage-overlay").classList.contains("hidden")) { e.preventDefault(); closeGarageOverlay(true); }
             else if (!$("car-overlay").classList.contains("hidden")) { e.preventDefault(); closeCarOverlay(true); }
             else if (!$("apanel-overlay").classList.contains("hidden")) { e.preventDefault(); closeApanelOverlay(true); }
+            else if (!$("tuning-overlay").classList.contains("hidden")) { e.preventDefault(); closeTuningOverlay(true); }
+            else if (!$("phone-overlay").classList.contains("hidden")) { e.preventDefault(); closePhoneOverlay(true); }
         }
     });
 })();
